@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>منظومة شركة المعري — متابعة المعامل والأوردرات والمستودع</title>
+<style>
+  :root {
+    --navy: #1e3a5f;
+    --navy-dark: #132640;
+    --gold: #c89b3c;
+    --gold-light: #fef3c7;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+    --red: #b91c1c;
+    --red-bg: #fee2e2;
+    --amber: #b45309;
+    --amber-bg: #fef3c7;
+    --blue: #0369a1;
+    --blue-bg: #e0f2fe;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; -webkit-tap-highlight-color: rgba(200, 155, 60, 0.25); }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 92px; }
+
+  /* شريط الإشعارات والتأكيدات داخل الصفحة (بدون حجب المتصفح أو المعاينة) */
+  .toast-wrap {
+    position: fixed; top: 68px; left: 12px; right: 12px; z-index: 999;
+    display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
+  }
+  .toast-msg {
+    pointer-events: auto; background: #0f172a; color: #fff; border: 1.5px solid var(--gold);
+    border-radius: 10px; padding: 10px 14px; font-size: 13px; font-weight: 800;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.22); max-width: 520px; width: 100%; text-align: center;
+  }
+  .confirm-bar {
+    pointer-events: auto; background: #fffbeb; color: #0f172a; border: 2px solid #eab308;
+    border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 800;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25); max-width: 560px; width: 100%;
+  }
+  .confirm-actions { display: flex; gap: 8px; margin-top: 10px; justify-content: flex-end; }
+
+  /* الشريط العلوي وأيقونة شركة المعري النصية فقط */
+  .topbar {
+    background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+    color: #fff; padding: 11px 14px; display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 60; box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    border-bottom: 3px solid var(--gold); gap: 8px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .maari-badge-sm {
+    background: #000; color: #fbbf24; border: 1.5px solid var(--gold);
+    border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 900;
+    white-space: nowrap; cursor: pointer; user-select: none;
+  }
+  .brand h1 { margin: 0; font-size: 14px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand p { margin: 2px 0 0; font-size: 11px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btn-sm {
+    background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+    color: #fff; padding: 7px 11px; border-radius: 8px; font-size: 12px;
+    cursor: pointer; font-weight: 800; white-space: nowrap;
+  }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 12px; }
+  .card {
+    background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    border: 1px solid var(--border); box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .card-title {
+    font-size: 15px; font-weight: 800; color: var(--navy); margin: 0 0 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .toolbar-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+  @media (min-width: 680px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+  .kpi { background: #fff; border-radius: 12px; padding: 12px; border: 1px solid var(--border); text-align: center; }
+  .kpi .lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .kpi .val { font-size: 20px; font-weight: 900; color: var(--navy); margin-top: 4px; }
+
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+  .b-green { background: var(--green-bg); color: var(--green); }
+  .b-amber { background: var(--amber-bg); color: #92400e; }
+  .b-red { background: var(--red-bg); color: var(--red); }
+  .b-blue { background: var(--blue-bg); color: var(--blue); }
+
+  label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin: 8px 0 4px; }
+  input, select, textarea {
+    width: 100%; padding: 9px 11px; border: 1.5px solid #cbd5e1; border-radius: 10px;
+    font-size: 13.5px; background: #fff; color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--navy); }
+
+  .combo-box { display: flex; flex-direction: column; gap: 5px; }
+  .manual-edit-input { background: #fffbeb !important; border-color: #eab308 !important; color: #0f172a !important; font-size: 12.5px; padding: 7px 10px; }
+  .manual-hint { font-size: 10.5px; color: #854d0e; font-weight: 700; }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  @media (max-width: 620px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+
+  .btn {
+    width: 100%; padding: 11px 12px; border: none; border-radius: 10px; font-size: 13.5px; font-weight: 800;
+    cursor: pointer; margin-top: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-primary { background: var(--navy); color: #fff; }
+  .btn-gold { background: var(--gold); color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-mini {
+    padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;
+    background: #f8fafc; color: var(--navy); font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .btn-mini.accent { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .btn-mini.ok { background: var(--green-bg); color: var(--green); border-color: #86efac; }
+  .btn-mini.danger { color: var(--red); border-color: #fecaca; background: #fef2f2; }
+
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around; padding: 5px 2px; z-index: 70; box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+  }
+  .nav-item {
+    background: none; border: none; color: var(--muted); font-size: 10.5px; font-weight: 800;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px 4px; flex: 1;
+  }
+  .nav-item.active { color: var(--navy); background: #eff6ff; border-radius: 10px; }
+  .nav-item span.ico { font-size: 17px; }
+
+  .login-wrap { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 16px; background: linear-gradient(180deg, #f8fafc, #e2e8f0); }
+  .maari-hero {
+    background: #000; border-radius: 16px; padding: 18px 14px; text-align: center;
+    border: 2px solid var(--gold); margin-bottom: 14px; box-shadow: 0 6px 18px rgba(0,0,0,0.16);
+    cursor: pointer; user-select: none;
+  }
+  .maari-hero .title-chip {
+    display: inline-block; background: #111827; color: #fbbf24; border: 1.5px solid var(--gold);
+    border-radius: 999px; padding: 6px 18px; font-size: 16px; font-weight: 900; margin-bottom: 6px;
+  }
+  .maari-hero .co-sub { color: #cbd5e1; font-size: 12px; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: center; vertical-align: middle; }
+  th { background: #f8fafc; color: var(--navy); font-weight: 800; }
+
+  .media-box { border: 1.5px dashed #cbd5e1; border-radius: 12px; padding: 10px; background: #f8fafc; margin-top: 8px; }
+  .media-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  @media (max-width: 600px) { .media-grid { grid-template-columns: 1fr; } }
+  .media-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
+  .media-thumb { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; background: #0f172a; }
+
+  .perm-box { background: #0b1324; border: 1.5px solid #334155; border-radius: 12px; padding: 11px; margin-top: 8px; margin-bottom: 8px; }
+  .perm-box-title { font-size: 12.5px; font-weight: 900; color: #fbbf24; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .perm-checklist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  @media (max-width: 600px) { .perm-checklist { grid-template-columns: 1fr; } }
+  .perm-check-item {
+    display: flex; align-items: center; gap: 7px; background: #1e293b; border: 1px solid #475569;
+    border-radius: 8px; padding: 7px 9px; font-size: 11.5px; font-weight: 700; color: #f1f5f9; cursor: pointer; user-select: none;
+  }
+  .perm-check-item input[type="checkbox"] { width: 15px; height: 15px; accent-color: #eab308; cursor: pointer; flex-shrink: 0; }
+
+  .storage-meter { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+  .meter-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+  .meter-fill { height: 100%; background: var(--navy); transition: width 0.25s ease; }
+
+  .credit-footer {
+    text-align: center; font-size: 12px; color: #334155; background: #fff; padding: 12px;
+    border-radius: 12px; border: 1px dashed var(--gold); margin-top: 14px; line-height: 1.75;
+  }
+  .support-btn {
+    display: inline-flex; align-items: center; gap: 6px; background: #16a34a; color: #fff;
+    text-decoration: none; padding: 7px 14px; border-radius: 999px; font-weight: 800; font-size: 12px; margin-top: 6px;
+  }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(2,6,23,0.82); z-index: 250;
+    display: flex; align-items: center; justify-content: center; padding: 12px;
+  }
+  .modal-box {
+    background: #fff; color: var(--text); border-radius: 14px; max-width: 720px; width: 100%;
+    max-height: 90vh; overflow-y: auto; padding: 16px; border: 2px solid var(--gold);
+  }
+  .lightbox-img { width: 100%; max-height: 65vh; object-fit: contain; border-radius: 10px; background: #020617; }
+  .hidden { display: none !important; }
+
+  @media print {
+    .topbar, .bottom-nav, .toast-wrap, .toolbar-actions, .no-print, .btn-mini { display: none !important; }
+    body { background: #fff; padding-bottom: 0; }
+    .card { box-shadow: none; border: 1px solid #94a3b8; }
+  }
+</style>
+</head>
+<body>
+
+<div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+
+<div id="loginScreen" class="login-wrap">
+  <div class="container" style="max-width:440px;">
+    <div class="maari-hero" data-action="secretTap" title="شركة المعري">
+      <div class="title-chip">شركة المعري</div>
+      <div class="co-sub">متابعة المعامل والأوردرات والمستودع</div>
+    </div>
+    <div class="card">
+      <h2 class="card-title" style="justify-content:center; font-size:17px;">تسجيل الدخول إلى النظام</h2>
+      <p style="font-size:12px; color:var(--muted); text-align:center; margin-top:0;">
+        أدخل بريد <b>Gmail</b> أو <b>كود الحساب</b> الخاص بك، مع رمز الدخول السري
+      </p>
+      <label for="loginUser">البريد الإلكتروني (Gmail) أو كود الحساب:</label>
+      <input type="text" id="loginUser" placeholder="أدخل كود الحساب أو البريد" autocomplete="username" />
+      <label for="loginPin">رمز الدخول السري:</label>
+      <input type="password" id="loginPin" placeholder="أدخل كلمة المرور" autocomplete="current-password" />
+      <button type="button" class="btn btn-primary" data-action="login">دخول آمن إلى النظام</button>
+    </div>
+
+    <div class="credit-footer">
+      <b>تم تصميم التطبيق بالكامل بإشراف المهندس محمد سليم القاق محاسب شركة المعري للإنتاج الملكي</b><br/>
+      رقم التواصل مع الدعم الفني: <a class="support-btn" href="tel:0994782834">📞 0994782834</a>
+    </div>
+  </div>
+</div>
+
+<div id="appShell" class="hidden">
+  <div class="topbar">
+    <div class="brand">
+      <div class="maari-badge-sm" data-action="secretTap" title="شركة المعري">شركة المعري</div>
+      <div style="min-width:0;">
+        <h1 id="topUserName">منظومة شركة المعري</h1>
+        <p id="topUserRole">صلاحية الحساب</p>
+      </div>
+    </div>
+    <button type="button" class="btn-sm" data-action="logout">خروج</button>
+  </div>
+
+  <div class="container" id="mainContent"></div>
+  <nav class="bottom-nav" id="bottomNav"></nav>
+</div>
+
+<div id="adminModal" class="modal-backdrop hidden">
+  <div class="modal-box" style="background:#0f172a; color:#f8fafc; max-width:880px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:10px; margin-bottom:12px; gap:8px;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="maari-badge-sm">شركة المعري</span>
+        <div>
+          <div style="font-weight:900; color:#fbbf24; font-size:14px;">لوحة تحكم المهندس محمد سليم القاق</div>
+          <div style="font-size:11px; color:#94a3b8;">إدارة المعامل والحسابات والصلاحيات والنسخ الاحتياطي</div>
+        </div>
+      </div>
+      <button type="button" class="btn-sm" style="background:#dc2626; border:none;" data-action="closeAdminModal">إغلاق</button>
+    </div>
+
+    <div id="adminAuthBox">
+      <p style="font-size:12px; color:#cbd5e1; margin-top:0;">أدخل كلمة المرور السرية للوحة المهندس:</p>
+      <input type="password" id="engSecretInput" placeholder="أدخل كلمة المرور السرية" style="background:#1e293b; color:#fff; border-color:#475569;" />
+      <button type="button" class="btn btn-gold" data-action="verifyEngPass">فتح لوحة المهندس</button>
+    </div>
+
+    <div id="adminPanelContent" class="hidden">
+      <div style="display:flex; gap:6px; overflow-x:auto; margin-bottom:12px; padding-bottom:4px;">
+        <button type="button" class="btn-sm" id="atab_ws" style="background:#d97706; border-color:#d97706;" data-action="adminTab" data-tab="workshops">🏭 المعامل والحسابات</button>
+        <button type="button" class="btn-sm" id="atab_ord" data-action="adminTab" data-tab="orders">📋 جميع الأوردرات</button>
+        <button type="button" class="btn-sm" id="atab_bkp" data-action="adminTab" data-tab="backup">💾 النسخ الاحتياطي</button>
+        <button type="button" class="btn-sm" id="atab_aud" data-action="adminTab" data-tab="audit">🛡️ سجل التدقيق</button>
+      </div>
+      <div id="adminTabBody"></div>
+    </div>
+  </div>
+</div>
+
+<div id="genericModal" class="modal-backdrop hidden">
+  <div class="modal-box" id="genericModalBody"></div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  const MASTER_ENG_PASS = "Mohamad@0020w7H09947828342006";
+  const STORAGE_KEY = "ALMAARI_ROYAL_ERP_100PCT_V19";
+
+  // كافة الصلاحيات التشغيلية الممكن منحها في التطبيق (باستثناء الإدارة العليا / لوحة المهندس)
+  const OPERATIONAL_PERM_OPTIONS = [
+    { key: "orders_view", label: "عرض الأوردرات ومتابعة التنفيذ" },
+    { key: "orders_create", label: "إضافة أوردرات جديدة" },
+    { key: "orders_edit", label: "تعديل الأوردرات وتحديث الكميات" },
+    { key: "orders_delete", label: "حذف الأوردرات" },
+    { key: "materials_manage", label: "إدارة حركات المواد والطرود والهدر والشحنات" },
+    { key: "parcels_confirm", label: "تأكيد استلام الطرود وتسليم الدفعات" },
+    { key: "stock_manage", label: "جرد المستودع وإضافة وتعديل الأصناف" },
+    { key: "workshops_statement", label: "الاطلاع على كشف المعامل والمطابقة" },
+    { key: "alerts_view", label: "الاطلاع على التنبيهات والإشعارات" },
+    { key: "export_print", label: "الطباعة وتصدير JSON / CSV" }
+  ];
+
+  const ALL_PERM_KEYS = OPERATIONAL_PERM_OPTIONS.map(function(p) { return p.key; });
+  const WORKER_DEFAULT_PERMS = ["orders_view", "parcels_confirm", "alerts_view"];
+  const STORE_DEFAULT_PERMS = ["orders_view", "materials_manage", "parcels_confirm", "stock_manage", "alerts_view", "export_print"];
+
+  function createFreshState() {
+    return {
+      users: [
+        { id: "GM", name: "المدير العام", role: "GM", roleTitle: "المدير العام", email: "gm@almaari.com", pin: "1000", workshop: "الإدارة", perms: ALL_PERM_KEYS.slice(), active: true },
+        { id: "STORE", name: "أمين المستودع", role: "STORE", roleTitle: "أمين المستودع", email: "store@almaari.com", pin: "4444", workshop: "المستودع الرئيسي", perms: STORE_DEFAULT_PERMS.slice(), active: true }
+      ],
+      orders: [],
+      movements: [],
+      parcels: [],
+      stock: [],
+      audit: []
+    };
+  }
+
+  function loadDB() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const fresh = createFreshState();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+        return fresh;
+      }
+      const parsed = JSON.parse(raw);
+      const fresh = createFreshState();
+      return {
+        users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : fresh.users,
+        orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+        movements: Array.isArray(parsed.movements) ? parsed.movements : [],
+        parcels: Array.isArray(parsed.parcels) ? parsed.parcels : [],
+        stock: Array.isArray(parsed.stock) ? parsed.stock : [],
+        audit: Array.isArray(parsed.audit) ? parsed.audit : []
+      };
+    } catch (e) {
+      return createFreshState();
+    }
+  }
+
+  let DB = loadDB();
+  let currentUser = null;
+  let activeTab = "dashboard";
+  let searchQuery = "";
+  let filterDate = "";
+  let secretTaps = 0;
+  let secretTimer = null;
+  let draftOrderImg = "";
+  let draftModelImg = "";
+  let pendingConfirmCallback = null;
+  let activeAdminTab = "workshops";
+
+  function showToast(msg, isError) {
+    const wrap = document.getElementById("toastWrap");
+    if (!wrap) return;
+    const div = document.createElement("div");
+    div.className = "toast-msg";
+    if (isError) div.style.borderColor = "#ef4444";
+    div.textContent = msg;
+    wrap.appendChild(div);
+    setTimeout(function() {
+      if (div.parentNode) div.parentNode.removeChild(div);
+    }, 3400);
+  }
+
+  function askInAppConfirm(message, onYes) {
+    const wrap = document.getElementById("toastWrap");
+    if (!wrap) return;
+    const oldBar = document.getElementById("activeConfirmBar");
+    if (oldBar && oldBar.parentNode) oldBar.parentNode.removeChild(oldBar);
+    pendingConfirmCallback = onYes;
+
+    const bar = document.createElement("div");
+    bar.id = "activeConfirmBar";
+    bar.className = "confirm-bar";
+    bar.innerHTML =
+      '<div>' + esc(message) + '</div>' +
+      '<div class="confirm-actions">' +
+        '<button type="button" class="btn-mini" data-action="confirmCancel">إلغاء</button>' +
+        '<button type="button" class="btn-mini danger" data-action="confirmOk">تأكيد التنفيذ</button>' +
+      '</div>';
+    wrap.appendChild(bar);
+  }
+
+  function closeConfirmBar() {
+    pendingConfirmCallback = null;
+    const bar = document.getElementById("activeConfirmBar");
+    if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+  }
+
+  function saveDB() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+      return true;
+    } catch (err) {
+      showToast("تنبيه: مساحة التخزين المحلية ممتلئة جزئياً، يُنصح بتصدير JSON.", true);
+      return false;
+    }
+  }
+
+  function getStorageStats() {
+    let usedBytes = 0;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY) || "";
+      usedBytes = new Blob([raw]).size;
+    } catch (e) {
+      usedBytes = 0;
+    }
+    const quotaBytes = 5 * 1024 * 1024;
+    const usedKB = (usedBytes / 1024).toFixed(1);
+    const quotaKB = Math.round(quotaBytes / 1024);
+    const pct = Math.min(100, Math.round((usedBytes / quotaBytes) * 100));
+    return { usedKB: usedKB, quotaKB: quotaKB, pct: pct };
+  }
+
+  function addAudit(action, details) {
+    DB.audit.unshift({
+      time: new Date().toLocaleString("ar-SY"),
+      actor: currentUser ? (currentUser.name + " (" + currentUser.id + ")") : "النظام",
+      action: action,
+      details: details
+    });
+    if (DB.audit.length > 300) DB.audit.length = 300;
+    saveDB();
+  }
+
+  function hasPerm(permKey) {
+    if (!currentUser) return false;
+    if (currentUser.role === "GM") return true;
+    const list = Array.isArray(currentUser.perms) ? currentUser.perms : WORKER_DEFAULT_PERMS;
+    return list.indexOf(permKey) !== -1;
+  }
+
+  function isSuperior() {
+    return currentUser && currentUser.role === "GM";
+  }
+
+  function esc(str) {
+    return String(str || "").replace(/[&<>"']/g, function(s) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[s];
+    });
+  }
+
+  function renderComboWithManual(selectId, manualId, options, currentVal, placeholderManual, hintText) {
+    const hasMatch = options.indexOf(currentVal) !== -1;
+    const selVal = hasMatch ? currentVal : "";
+    const manVal = currentVal || "";
+    const optsHtml = options.map(function(op) {
+      const selAttr = (selVal === op) ? " selected" : "";
+      return '<option value="' + esc(op) + '"' + selAttr + '>' + esc(op) + '</option>';
+    }).join("");
+
+    return (
+      '<div class="combo-box">' +
+        '<select id="' + selectId + '" data-sync-manual="' + manualId + '">' +
+          '<option value="">— اختر من القائمة أو اكتب يدوياً بالأسفل —</option>' +
+          optsHtml +
+        '</select>' +
+        '<input type="text" id="' + manualId + '" class="manual-edit-input" value="' + esc(manVal) + '" placeholder="' + esc(placeholderManual || "خانة التعديل / الإدخال اليدوي") + '" data-sync-select="' + selectId + '" />' +
+        '<div class="manual-hint">' + esc(hintText || "يمكنك الاختيار من القائمة أو التعديل اليدوي المباشر في الخانة الصفراء") + '</div>' +
+      '</div>'
+    );
+  }
+
+  function readComboValue(selectId, manualId, fallback) {
+    const man = document.getElementById(manualId);
+    const sel = document.getElementById(selectId);
+    const mVal = man ? man.value.trim() : "";
+    const sVal = sel ? sel.value.trim() : "";
+    return mVal || sVal || (fallback || "");
+  }
+
+  function compressImageFile(file, callback) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const maxDim = 850;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else { w = Math.round((w * maxDim) / h); h = maxDim; }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        callback(canvas.toDataURL("image/jpeg", 0.72));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function secretTap() {
+    secretTaps++;
+    clearTimeout(secretTimer);
+    secretTimer = setTimeout(function() { secretTaps = 0; }, 1800);
+    if (secretTaps >= 5) {
+      secretTaps = 0;
+      openAdminModal(false);
+    }
+  }
+
+  function openAdminModal(alreadyAuthenticated) {
+    document.getElementById("adminModal").classList.remove("hidden");
+    if (alreadyAuthenticated) {
+      document.getElementById("adminAuthBox").classList.add("hidden");
+      document.getElementById("adminPanelContent").classList.remove("hidden");
+      renderAdminTab(activeAdminTab);
+    } else {
+      document.getElementById("adminAuthBox").classList.remove("hidden");
+      document.getElementById("adminPanelContent").classList.add("hidden");
+      document.getElementById("engSecretInput").value = "";
+      setTimeout(function() {
+        const inp = document.getElementById("engSecretInput");
+        if (inp) inp.focus();
+      }, 80);
+    }
+  }
+
+  function closeAdminModal() {
+    document.getElementById("adminModal").classList.add("hidden");
+  }
+
+  function verifyEngineerSecret() {
+    const val = document.getElementById("engSecretInput").value;
+    if (val === MASTER_ENG_PASS) {
+      document.getElementById("adminAuthBox").classList.add("hidden");
+      document.getElementById("adminPanelContent").classList.remove("hidden");
+      renderAdminTab(activeAdminTab);
+    } else {
+      showToast("كلمة المرور السرية للوحة المهندس غير صحيحة.", true);
+    }
+  }
+
+  function handleLogin() {
+    const userInp = document.getElementById("loginUser").value.trim().toLowerCase();
+    const pinInp = document.getElementById("loginPin").value;
+
+    if (pinInp === MASTER_ENG_PASS) {
+      openAdminModal(true);
+      return;
+    }
+
+    if (!userInp || !pinInp) {
+      showToast("يرجى إدخال البريد الإلكتروني أو كود الحساب وكلمة المرور.", true);
+      return;
+    }
+
+    const found = DB.users.find(function(u) {
+      const matchUser = (u.id.toLowerCase() === userInp) ||
+        (u.email && u.email.toLowerCase() === userInp) ||
+        (u.name.toLowerCase() === userInp);
+      return matchUser && String(u.pin) === pinInp;
+    });
+
+    if (!found) { showToast("بيانات الدخول غير صحيحة.", true); return; }
+    if (found.active === false) { showToast("هذا الحساب موقوف مؤقتاً من الإدارة.", true); return; }
+
+    currentUser = found;
+    activeTab = "dashboard";
+    searchQuery = "";
+    filterDate = "";
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("appShell").classList.remove("hidden");
+    document.getElementById("topUserName").textContent = currentUser.name;
+    const roleLabel = currentUser.roleTitle || (currentUser.role === "GM" ? "المدير العام" : (currentUser.role === "STORE" ? "أمين المستودع" : "معمل / عامل"));
+    document.getElementById("topUserRole").textContent = roleLabel + " — " + (currentUser.workshop || "شركة المعري");
+    buildNav();
+    renderCurrentTab();
+  }
+
+  function logout() {
+    currentUser = null;
+    closeConfirmBar();
+    closeGenericModal();
+    closeAdminModal();
+    document.getElementById("appShell").classList.add("hidden");
+    document.getElementById("loginScreen").classList.remove("hidden");
+    document.getElementById("loginPin").value = "";
+  }
+
+  function getAllowedTabs() {
+    const tabs = [{ id: "dashboard", ico: "📊", lbl: "الرئيسية" }];
+    if (hasPerm("orders_view") || hasPerm("orders_create") || hasPerm("orders_edit")) {
+      tabs.push({ id: "orders", ico: "✂️", lbl: "الأوردرات" });
+    }
+    if (hasPerm("materials_manage") || hasPerm("parcels_confirm")) {
+      tabs.push({ id: "materials", ico: "🧵", lbl: "المواد والطرود" });
+    }
+    if (hasPerm("stock_manage")) {
+      tabs.push({ id: "stock", ico: "📦", lbl: "المستودع" });
+    }
+    if (hasPerm("workshops_statement")) {
+      tabs.push({ id: "workshops", ico: "🏭", lbl: "المعامل" });
+    }
+    if (hasPerm("alerts_view")) {
+      tabs.push({ id: "alerts", ico: "🔔", lbl: "التنبيهات" });
+    }
+    return tabs;
+  }
+
+  function buildNav() {
+    const nav = document.getElementById("bottomNav");
+    const allowed = getAllowedTabs();
+    const isAllowed = allowed.some(function(t) { return t.id === activeTab; });
+    if (!isAllowed) activeTab = allowed[0].id;
+
+    nav.innerHTML = allowed.map(function(t) {
+      const act = (activeTab === t.id) ? " active" : "";
+      return '<button type="button" class="nav-item' + act + '" data-action="switchTab" data-tab="' + t.id + '"><span class="ico">' + t.ico + '</span><span>' + t.lbl + '</span></button>';
+    }).join("");
+  }
+
+  function switchTab(tabId) {
+    activeTab = tabId || "dashboard";
+    buildNav();
+    renderCurrentTab();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderCurrentTab() {
+    const box = document.getElementById("mainContent");
+    if (!box) return;
+    if (activeTab === "dashboard") box.innerHTML = viewDashboard();
+    else if (activeTab === "orders") box.innerHTML = viewOrders();
+    else if (activeTab === "materials") box.innerHTML = viewMaterials();
+    else if (activeTab === "stock") box.innerHTML = viewStock();
+    else if (activeTab === "workshops") box.innerHTML = viewWorkshops();
+    else if (activeTab === "alerts") box.innerHTML = viewAlerts();
+    else box.innerHTML = viewDashboard();
+  }
+
+  function getVisibleOrders() {
+    const list = currentUser && currentUser.role === "WS"
+      ? DB.orders.filter(function(o) { return o.workshop === currentUser.workshop || o.workshop === currentUser.name; })
+      : DB.orders;
+    if (!searchQuery) return list;
+    const q = searchQuery.toLowerCase();
+    return list.filter(function(o) {
+      return (o.code && o.code.toLowerCase().indexOf(q) !== -1) ||
+        (o.workshop && o.workshop.toLowerCase().indexOf(q) !== -1) ||
+        (o.model && o.model.toLowerCase().indexOf(q) !== -1) ||
+        (o.sizes && o.sizes.toLowerCase().indexOf(q) !== -1) ||
+        (o.colors && o.colors.toLowerCase().indexOf(q) !== -1) ||
+        (o.rollInfo && o.rollInfo.toLowerCase().indexOf(q) !== -1) ||
+        (o.shipmentType && o.shipmentType.toLowerCase().indexOf(q) !== -1);
+    });
+  }
+
+  function isOrderLocked(o) {
+    return Boolean(o && (o.locked === true || o.status === "مكتمل"));
+  }
+
+  function isParcelLocked(p) {
+    return Boolean(p && (p.locked === true || p.confirmed === true || p.status === "مستلم"));
+  }
+
+  function openImageLightbox(imgDataUrl, title) {
+    if (!imgDataUrl) return;
+    const modal = document.getElementById("genericModal");
+    document.getElementById("genericModalBody").innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
+        '<b style="color:var(--navy); font-size:15px;">' + esc(title || "معاينة الصورة") + '</b>' +
+        '<button type="button" class="btn-mini danger" data-action="closeGenericModal">إغلاق ✕</button>' +
+      '</div>' +
+      '<img src="' + imgDataUrl + '" class="lightbox-img" alt="' + esc(title || "صورة") + '" />';
+    modal.classList.remove("hidden");
+  }
+
+  function closeGenericModal() {
+    document.getElementById("genericModal").classList.add("hidden");
+  }
+
+  function getAlertsCollection() {
+    const items = [];
+    const todayStr = new Date().toISOString().slice(0, 10);
+
+    DB.orders.forEach(function(o, idx) {
+      const rem = Math.max(0, (Number(o.qty) || 0) - (Number(o.delivered) || 0));
+      if (o.status === "متأخر" || (o.dueDate && o.dueDate < todayStr && rem > 0)) {
+        items.push({ level: "danger", text: "أوردر متأخر (" + o.code + ") للمعمل " + o.workshop + " — متبقي " + rem + " قطعة", tab: "orders" });
+      } else if (o.dueDate && o.dueDate >= todayStr && rem > 0) {
+        items.push({ level: "amber", text: "موعد تسليم أوردر (" + o.code + ") بتاريخ " + o.dueDate + " — متبقي " + rem + " قطعة", tab: "orders" });
+      }
+    });
+
+    DB.parcels.forEach(function(p) {
+      if (!isParcelLocked(p)) {
+        items.push({ level: "amber", text: "طرد (" + p.code + ") متجه إلى " + p.dest + " بانتظار تأكيد الاستلام", tab: "materials" });
+      }
+    });
+
+    DB.stock.forEach(function(s) {
+      const minL = Number(s.minLimit) || 0;
+      const q = Number(s.qty) || 0;
+      if (minL > 0 && q <= minL) {
+        items.push({ level: "danger", text: "رصيد منخفض في المستودع: " + s.name + " (" + q + " / حد أدنى " + minL + " " + (s.unit || "") + ")", tab: "stock" });
+      }
+    });
+
+    const st = getStorageStats();
+    if (st.pct >= 75) {
+      items.push({ level: "amber", text: "سعة التخزين المحلي وصلت إلى " + st.pct + "% (" + st.usedKB + " KB) — يُنصح بتصدير نسخة JSON", tab: "dashboard" });
+    }
+
+    return items;
+  }
+
+  function viewDashboard() {
+    const visOrders = getVisibleOrders();
+    const totalQty = visOrders.reduce(function(s, o) { return s + (Number(o.qty) || 0); }, 0);
+    const totalDelivered = visOrders.reduce(function(s, o) { return s + (Number(o.delivered) || 0); }, 0);
+    const remaining = Math.max(0, totalQty - totalDelivered);
+    const st = getStorageStats();
+    const alerts = getAlertsCollection();
+
+    const rowsHtml = visOrders.length ? visOrders.map(function(o) {
+      const realIdx = DB.orders.indexOf(o);
+      const rem = Math.max(0, (Number(o.qty) || 0) - (Number(o.delivered) || 0));
+      const locked = isOrderLocked(o);
+      const stClass = o.status === "مكتمل" ? "b-green" : (o.status === "متأخر" ? "b-red" : "b-amber");
+      const mediaBtns =
+        (o.orderImg ? '<button type="button" class="btn-mini" data-action="viewImg" data-img-kind="order" data-idx="' + realIdx + '">صورة الأوردر</button>' : '') +
+        (o.modelImg ? '<button type="button" class="btn-mini" data-action="viewImg" data-img-kind="model" data-idx="' + realIdx + '">صورة الموديل</button>' : '') +
+        (!o.orderImg && !o.modelImg ? '<span style="color:var(--muted); font-size:11px;">—</span>' : '');
+
+      const canEdit = hasPerm("orders_edit") && (!locked || isSuperior());
+      const canDel = hasPerm("orders_delete") && (!locked || isSuperior());
+      const actBtns =
+        (canEdit ? '<button type="button" class="btn-mini" data-action="editOrder" data-idx="' + realIdx + '">تعديل</button>' : '') +
+        (canDel ? '<button type="button" class="btn-mini danger" data-action="deleteOrder" data-idx="' + realIdx + '">حذف</button>' : '') +
+        (locked && isSuperior() ? '<button type="button" class="btn-mini" data-action="toggleLockOrder" data-idx="' + realIdx + '">فتح القفل</button>' : '') +
+        (!canEdit && !canDel ? '<span class="badge b-blue">' + (locked ? "مقفل" : "عرض") + '</span>' : '');
+
+      return (
+        '<tr>' +
+          '<td><b>' + esc(o.code) + '</b>' + (locked ? ' 🔒' : '') + '</td>' +
+          '<td>' + esc(o.workshop) + '</td>' +
+          '<td>' + esc(o.model) + '<br/><span style="color:var(--muted); font-size:10.5px;">' + esc(o.sizes || "") + (o.colors ? " | " + esc(o.colors) : "") + '</span></td>' +
+          '<td>' + mediaBtns + '</td>' +
+          '<td>' + o.qty + '</td>' +
+          '<td>' + o.delivered + '</td>' +
+          '<td><b>' + rem + '</b></td>' +
+          '<td>' + esc(o.shipmentType || "—") + '</td>' +
+          '<td><span class="badge ' + stClass + '">' + esc(o.status) + '</span></td>' +
+          '<td>' + actBtns + '</td>' +
+        '</tr>'
+      );
+    }).join("") : '<tr><td colspan="10" style="color:var(--muted); padding:18px;">المنظومة مفرغة حالياً — أضف أوردر جديد أو استخدم البحث.</td></tr>';
+
+    return (
+      '<div class="kpi-grid">' +
+        '<div class="kpi"><div class="lbl">عدد الأوردرات</div><div class="val">' + visOrders.length + '</div></div>' +
+        '<div class="kpi"><div class="lbl">إجمالي القطع المطلوبة</div><div class="val">' + totalQty + '</div></div>' +
+        '<div class="kpi"><div class="lbl">القطع المسلمة</div><div class="val" style="color:var(--green);">' + totalDelivered + '</div></div>' +
+        '<div class="kpi"><div class="lbl">المتبقي قيد التنفيذ</div><div class="val" style="color:var(--red);">' + remaining + '</div></div>' +
+      '</div>' +
+      '<div class="storage-meter">' +
+        '<div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:800; color:var(--navy); gap:8px; flex-wrap:wrap;">' +
+          '<span>سعة التخزين المحلي (' + st.usedKB + ' KB / ' + st.quotaKB + ' KB)</span>' +
+          '<span>' + st.pct + '%</span>' +
+        '</div>' +
+        '<div class="meter-track"><div class="meter-fill" style="width:' + st.pct + '%;"></div></div>' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:8px; flex-wrap:wrap; font-size:11.5px; color:#854d0e; font-weight:700;">' +
+          '<span>تذكير النسخ الاحتياطي: صدّر نسخة JSON دورياً لحماية بياناتك.</span>' +
+          (hasPerm("export_print") ? '<button type="button" class="btn-mini accent" data-action="exportJson">تصدير نسخة JSON</button>' : '') +
+        '</div>' +
+      '</div>' +
+      (alerts.length ?
+        '<div class="card" style="border-color:#fcd34d; background:#fffbeb;">' +
+          '<div class="card-title" style="color:#92400e;"><span>🔔 تنبيهات سريعة (' + alerts.length + ')</span><button type="button" class="btn-mini" data-action="switchTab" data-tab="alerts">عرض الكل</button></div>' +
+          '<div style="font-size:12px; font-weight:700; color:#78350f;">' + esc(alerts[0].text) + '</div>' +
+        '</div>' : '') +
+      '<div class="card">' +
+        '<div class="card-title">' +
+          '<span>ملخص الأوردرات والشحنات الحالية</span>' +
+          '<div class="toolbar-actions">' +
+            (hasPerm("export_print") ? '<button type="button" class="btn-mini" data-action="printPage">طباعة</button>' : '') +
+            (hasPerm("export_print") ? '<button type="button" class="btn-mini" data-action="exportCsv">تصدير CSV</button>' : '') +
+            (hasPerm("orders_create") ? '<button type="button" class="btn-mini accent" data-action="switchTab" data-tab="orders">+ أوردر جديد</button>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div style="margin-bottom:10px;">' +
+          '<input type="search" id="quickSearchInp" value="' + esc(searchQuery) + '" placeholder="بحث سريع برقم الأوردر، المعمل، الموديل، المقاسات، الألوان، اللفة، أو الشحنة..." />' +
+        '</div>' +
+        '<div class="table-wrap">' +
+          '<table>' +
+            '<thead>' +
+              '<tr><th>الأوردر</th><th>المعمل</th><th>الموديل / المقاس / اللون</th><th>الصور</th><th>المطلوب</th><th>المسلم</th><th>المتبقي</th><th>الشحن</th><th>الحالة</th><th>إجراءات</th></tr>' +
+            '</thead>' +
+            '<tbody>' + rowsHtml + '</tbody>' +
+          '</table>' +
+        '</div>' +
+      '</div>' +
+      '<div class="credit-footer">' +
+        '<b>تم تصميم التطبيق بالكامل بإشراف المهندس محمد سليم القاق محاسب شركة المعري للإنتاج الملكي</b><br/>' +
+        'رقم التواصل مع الدعم الفني: <a class="support-btn" href="tel:0994782834">📞 0994782834</a>' +
+      '</div>'
+    );
+  }
+
+  function viewOrders() {
+    const visOrders = getVisibleOrders();
+    const wsOptions = DB.users.filter(function(u) { return u.role === "WS"; }).map(function(u) { return u.workshop || u.name; });
+    const modelOptions = ["صداري دبل فيس", "فراء", "جاكيت فرو", "معطف ملكي"];
+    const statusOptions = ["قيد التنفيذ", "مكتمل", "متأخر", "معلق"];
+    const shipmentOptions = ["جزئي", "كامل", "قيد التجهيز"];
+    const defaultWs = currentUser && currentUser.role === "WS" ? (currentUser.workshop || currentUser.name) : "";
+
+    const ordRows = visOrders.length ? visOrders.map(function(o) {
+      const realIdx = DB.orders.indexOf(o);
+      const locked = isOrderLocked(o);
+      const oBtn = o.orderImg ? '<button type="button" class="btn-mini" data-action="viewImg" data-img-kind="order" data-idx="' + realIdx + '">عرض</button>' : '<span style="color:var(--muted); font-size:11px;">—</span>';
+      const mBtn = o.modelImg ? '<button type="button" class="btn-mini" data-action="viewImg" data-img-kind="model" data-idx="' + realIdx + '">عرض</button>' : '<span style="color:var(--muted); font-size:11px;">—</span>';
+      const canEdit = hasPerm("orders_edit") && (!locked || isSuperior());
+      const canDel = hasPerm("orders_delete") && (!locked || isSuperior());
+      return (
+        '<tr>' +
+          '<td><b>' + esc(o.code) + '</b>' + (locked ? ' 🔒' : '') + '<br/><span style="color:var(--muted); font-size:10.5px;">' + esc(o.rollInfo || "") + '</span></td>' +
+          '<td>' + esc(o.workshop) + '</td>' +
+          '<td>' + esc(o.model) + '<br/><span style="color:var(--muted); font-size:10.5px;">' + esc(o.sizes || "") + (o.colors ? " | " + esc(o.colors) : "") + '</span></td>' +
+          '<td>' + oBtn + '</td>' +
+          '<td>' + mBtn + '</td>' +
+          '<td>' + o.delivered + ' / ' + o.qty + '<br/><span style="color:var(--muted); font-size:10.5px;">' + esc(o.shipmentType || "") + (o.dueDate ? " | " + esc(o.dueDate) : "") + '</span></td>' +
+          '<td><span class="badge b-blue">' + esc(o.status) + '</span></td>' +
+          '<td>' +
+            (canEdit ? '<button type="button" class="btn-mini" data-action="editOrder" data-idx="' + realIdx + '">تعديل</button>' : '') +
+            (canDel ? '<button type="button" class="btn-mini danger" data-action="deleteOrder" data-idx="' + realIdx + '">حذف</button>' : '') +
+            (locked && isSuperior() ? '<button type="button" class="btn-mini" data-action="toggleLockOrder" data-idx="' + realIdx + '">فتح القفل</button>' : '') +
+            (!canEdit && !canDel ? '<span class="badge b-amber">' + (locked ? "مقفل" : "عرض فقط") + '</span>' : '') +
+          '</td>' +
+        '</tr>'
+      );
+    }).join("") : '<tr><td colspan="8" style="color:var(--muted); padding:16px;">لا توجد أوردرات مسجلة بعد.</td></tr>';
+
+    const formCard = hasPerm("orders_create") ? (
+      '<div class="card">' +
+        '<div class="card-title"><span>إضافة أوردر جديد (قوائم + خانات تعديل يدوي صفراء + صور الأوردر والموديل)</span></div>' +
+        '<form id="orderForm" data-form="order">' +
+          '<div class="row-3">' +
+            '<div><label>رقم الأوردر (إلزامي):</label><input type="text" id="ordCode" placeholder="مثال: ORD-101" /></div>' +
+            '<div><label>المعمل / الورشة:</label>' + renderComboWithManual("ordWsSel", "ordWsMan", wsOptions, defaultWs, "اكتب أو عدّل اسم المعمل يدوياً هنا") + '</div>' +
+            '<div><label>الموديل / نوع الإنتاج:</label>' + renderComboWithManual("ordModelSel", "ordModelMan", modelOptions, "", "اكتب أو عدّل اسم الموديل يدوياً هنا") + '</div>' +
+          '</div>' +
+          '<div class="row-3">' +
+            '<div><label>المقاسات (يدوي):</label><input type="text" id="ordSizes" placeholder="مثال: S, M, L, XL أو 48-56" /></div>' +
+            '<div><label>الألوان (يدوي):</label><input type="text" id="ordColors" placeholder="مثال: أسود، عسلي، كحلي" /></div>' +
+            '<div><label>الخامة / رقم اللفة / الإكسسوارات:</label><input type="text" id="ordRoll" placeholder="لفة فرو، سحابات، كبس، أقفال، ليبلات، كراتين" /></div>' +
+          '</div>' +
+          '<div class="row-3">' +
+            '<div><label>الكمية المطلوبة:</label><input type="number" id="ordQty" min="0" value="0" /></div>' +
+            '<div><label>الكمية المسلمة:</label><input type="number" id="ordDelivered" min="0" value="0" /></div>' +
+            '<div><label>حالة الأوردر:</label>' + renderComboWithManual("ordStatusSel", "ordStatusMan", statusOptions, "قيد التنفيذ", "اكتب أو عدّل الحالة يدوياً هنا") + '</div>' +
+          '</div>' +
+          '<div class="row-2">' +
+            '<div><label>نوع الشحنة:</label>' + renderComboWithManual("ordShipSel", "ordShipMan", shipmentOptions, "جزئي", "جزئي / كامل / قيد التجهيز") + '</div>' +
+            '<div><label>تاريخ التسليم المتوقع:</label><input type="date" id="ordDueDate" /></div>' +
+          '</div>' +
+          '<div class="media-box">' +
+            '<div style="font-size:13px; font-weight:800; color:var(--navy);">🖼️ إرفاق صورة الأوردر وصورة الموديل (معاينة في نافذة مستقلة)</div>' +
+            '<div class="media-grid">' +
+              '<div class="media-card">' +
+                '<label style="margin-top:0;">📄 صورة الأوردر:</label>' +
+                '<input type="file" id="orderImgFile" accept="image/*" data-img-target="draftOrder" />' +
+                '<div id="draftOrderImgPreview" style="margin-top:8px;"><span style="font-size:11px; color:var(--muted);">لم يتم اختيار صورة أوردر</span></div>' +
+              '</div>' +
+              '<div class="media-card">' +
+                '<label style="margin-top:0;">🧥 صورة الموديل:</label>' +
+                '<input type="file" id="modelImgFile" accept="image/*" data-img-target="draftModel" />' +
+                '<div id="draftModelImgPreview" style="margin-top:8px;"><span style="font-size:11px; color:var(--muted);">لم يتم اختيار صورة موديل</span></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<button type="submit" class="btn btn-primary">💾 حفظ الأوردر والصور</button>' +
+        '</form>' +
+      '</div>'
+    ) : '<div class="card"><div style="font-size:12.5px; font-weight:700; color:var(--muted);">حسابك يمتلك صلاحية عرض الأوردرات فقط.</div></div>';
+
+    return (
+      formCard +
+      '<div class="card">' +
+        '<div class="card-title"><span>سجل الأوردرات (' + visOrders.length + ')</span></div>' +
+        '<div style="margin-bottom:10px;"><input type="search" id="quickSearchInp" value="' + esc(searchQuery) + '" placeholder="بحث سريع في الأوردرات..." /></div>' +
+        '<div class="table-wrap">' +
+          '<table>' +
+            '<thead>' +
+              '<tr><th>الأوردر / اللفة</th><th>المعمل</th><th>الموديل / المقاس / اللون</th><th>صورة الأوردر</th><th>صورة الموديل</th><th>الكمية / الشحن</th><th>الحالة</th><th>إجراءات</th></tr>' +
+            '</thead>' +
+            '<tbody>' + ordRows + '</tbody>' +
+          '</table>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function openEditOrderModal(idx) {
+    const o = DB.orders[idx];
+    if (!o) return;
+    if (isOrderLocked(o) && !isSuperior()) {
+      showToast("هذا الأوردر مقفل بعد الإكمال؛ يلزم صلاحية الإدارة العليا للتعديل.", true);
+      return;
+    }
+    let editOrderImg = o.orderImg || "";
+    let editModelImg = o.modelImg || "";
+    const wsOptions = DB.users.filter(function(u) { return u.role === "WS"; }).map(function(u) { return u.workshop || u.name; });
+    const modelOptions = ["صداري دبل فيس", "فراء", "جاكيت فرو", "معطف ملكي"];
+    const statusOptions = ["قيد التنفيذ", "مكتمل", "متأخر", "معلق"];
+    const shipmentOptions = ["جزئي", "كامل", "قيد التجهيز"];
+
+    const modal = document.getElementById("genericModal");
+    document.getElementById("genericModalBody").innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
+        '<b style="color:var(--navy); font-size:15px;">✏️ تعديل الأوردر: ' + esc(o.code) + '</b>' +
+        '<button type="button" class="btn-mini danger" data-action="closeGenericModal">إغلاق ✕</button>' +
+      '</div>' +
+      '<div class="row-3">' +
+        '<div><label>رقم الأوردر:</label><input type="text" id="edOrdCode" value="' + esc(o.code) + '" /></div>' +
+        '<div><label>المعمل / الورشة:</label>' + renderComboWithManual("edOrdWsSel", "edOrdWsMan", wsOptions, o.workshop, "تعديل اسم المعمل يدوياً") + '</div>' +
+        '<div><label>الموديل / الصنف:</label>' + renderComboWithManual("edOrdModelSel", "edOrdModelMan", modelOptions, o.model, "تعديل اسم الموديل يدوياً") + '</div>' +
+      '</div>' +
+      '<div class="row-3">' +
+        '<div><label>المقاسات:</label><input type="text" id="edOrdSizes" value="' + esc(o.sizes || "") + '" /></div>' +
+        '<div><label>الألوان:</label><input type="text" id="edOrdColors" value="' + esc(o.colors || "") + '" /></div>' +
+        '<div><label>الخامة / اللفة / الإكسسوارات:</label><input type="text" id="edOrdRoll" value="' + esc(o.rollInfo || "") + '" /></div>' +
+      '</div>' +
+      '<div class="row-3">' +
+        '<div><label>الكمية المطلوبة:</label><input type="number" id="edOrdQty" value="' + o.qty + '" /></div>' +
+        '<div><label>الكمية المسلمة:</label><input type="number" id="edOrdDel" value="' + o.delivered + '" /></div>' +
+        '<div><label>الحالة:</label>' + renderComboWithManual("edOrdStatusSel", "edOrdStatusMan", statusOptions, o.status, "تعديل الحالة يدوياً") + '</div>' +
+      '</div>' +
+      '<div class="row-2">' +
+        '<div><label>نوع الشحنة:</label>' + renderComboWithManual("edOrdShipSel", "edOrdShipMan", shipmentOptions, o.shipmentType || "جزئي", "جزئي / كامل") + '</div>' +
+        '<div><label>تاريخ التسليم المتوقع:</label><input type="date" id="edOrdDueDate" value="' + esc(o.dueDate || "") + '" /></div>' +
+      '</div>' +
+      '<div class="media-grid" style="margin-top:10px;">' +
+        '<div class="media-card">' +
+          '<label style="margin-top:0;">📄 صورة الأوردر:</label>' +
+          '<input type="file" id="edOrderImgFile" accept="image/*" />' +
+          '<div id="edOrderImgPrev" style="margin-top:6px;">' + (editOrderImg ? '<img src="' + editOrderImg + '" class="media-thumb" />' : '<span style="font-size:11px; color:var(--muted);">بدون صورة</span>') + '</div>' +
+        '</div>' +
+        '<div class="media-card">' +
+          '<label style="margin-top:0;">🧥 صورة الموديل:</label>' +
+          '<input type="file" id="edModelImgFile" accept="image/*" />' +
+          '<div id="edModelImgPrev" style="margin-top:6px;">' + (editModelImg ? '<img src="' + editModelImg + '" class="media-thumb" />' : '<span style="font-size:11px; color:var(--muted);">بدون صورة</span>') + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<button type="button" class="btn btn-green" id="saveEditedOrderBtn">حفظ التعديلات</button>';
+    modal.classList.remove("hidden");
+
+    document.getElementById("edOrderImgFile").addEventListener("change", function() {
+      compressImageFile(this.files[0], function(b64) {
+        editOrderImg = b64;
+        document.getElementById("edOrderImgPrev").innerHTML = '<img src="' + b64 + '" class="media-thumb" />';
+      });
+    });
+    document.getElementById("edModelImgFile").addEventListener("change", function() {
+      compressImageFile(this.files[0], function(b64) {
+        editModelImg = b64;
+        document.getElementById("edModelImgPrev").innerHTML = '<img src="' + b64 + '" class="media-thumb" />';
+      });
+    });
+    document.getElementById("saveEditedOrderBtn").onclick = function() {
+      const nextStatus = readComboValue("edOrdStatusSel", "edOrdStatusMan", "قيد التنفيذ");
+      DB.orders[idx] = Object.assign({}, o, {
+        code: document.getElementById("edOrdCode").value.trim() || o.code,
+        workshop: readComboValue("edOrdWsSel", "edOrdWsMan", o.workshop),
+        model: readComboValue("edOrdModelSel", "edOrdModelMan", o.model),
+        sizes: document.getElementById("edOrdSizes").value.trim(),
+        colors: document.getElementById("edOrdColors").value.trim(),
+        rollInfo: document.getElementById("edOrdRoll").value.trim(),
+        qty: Number(document.getElementById("edOrdQty").value) || 0,
+        delivered: Number(document.getElementById("edOrdDel").value) || 0,
+        status: nextStatus,
+        shipmentType: readComboValue("edOrdShipSel", "edOrdShipMan", o.shipmentType || "جزئي"),
+        dueDate: document.getElementById("edOrdDueDate").value || "",
+        locked: nextStatus === "مكتمل" ? true : Boolean(o.locked),
+        orderImg: editOrderImg,
+        modelImg: editModelImg
+      });
+      addAudit("تعديل أوردر", "تعديل الأوردر " + DB.orders[idx].code);
+      closeGenericModal();
+      showToast("تم حفظ تعديلات الأوردر بنجاح.");
+      renderCurrentTab();
+    };
+  }
+
+  function viewMaterials() {
+    const matTypes = ["صرف للمعمل", "مرتجع للمستودع", "إدخال للمستودع"];
+    const wsOptions = DB.users.filter(function(u) { return u.role === "WS"; }).map(function(u) { return u.workshop || u.name; });
+    const orderCodes = DB.orders.map(function(o) { return o.code; });
+    const unitOptions = ["متر", "كغ", "قطعة", "لفة"];
+    const parcelStatuses = ["جاهز للتسليم", "تم الإرسال", "مستلم", "قيد التجهيز"];
+
+    const matRows = DB.movements.length ? DB.movements.map(function(m, i) {
+      return (
+        '<tr>' +
+          '<td><span class="badge b-blue">' + esc(m.type) + '</span></td>' +
+          '<td>' + esc(m.workshop) + '</td>' +
+          '<td>' + esc(m.item) + '<br/><span style="color:var(--muted); font-size:10.5px;">' + esc(m.accInfo || "") + '</span></td>' +
+          '<td><b>' + m.qty + '</b> ' + esc(m.unit || "") + '</td>' +
+          '<td>' + (Number(m.wasteQty) || 0) + '</td>' +
+          '<td>' + esc(m.orderCode || "—") + '</td>' +
+          '<td>' +
+            (hasPerm("materials_manage") ?
+              '<button type="button" class="btn-mini" data-action="editMat" data-idx="' + i + '">تعديل</button>' +
+              '<button type="button" class="btn-mini danger" data-action="deleteMat" data-idx="' + i + '">حذف</button>' :
+              '<span class="badge b-amber">عرض</span>') +
+          '</td>' +
+        '</tr>'
+      );
+    }).join("") : '<tr><td colspan="7" style="color:var(--muted); padding:14px;">لا توجد حركات مواد مسجلة بعد.</td></tr>';
+
+    const prcRows = DB.parcels.length ? DB.parcels.map(function(p, i) {
+      const locked = isParcelLocked(p);
+      return (
+        '<tr>' +
+          '<td><b>' + esc(p.code) + '</b>' + (locked ? ' 🔒' : '') + '<br/><span style="color:var(--muted); font-size:10.5px;">' + (p.confirmedAt ? esc(p.confirmedAt) : "") + '</span></td>' +
+          '<td>' + esc(p.dest) + '<br/><span style="color:var(--muted); font-size:10.5px;">' + esc(p.orderCode || "") + '</span></td>' +
+          '<td><b>' + p.qty + '</b> (' + esc(p.shipmentType || "جزئي") + ')</td>' +
+          '<td><span class="badge ' + (locked ? "b-green" : "b-amber") + '">' + esc(p.status) + '</span></td>' +
+          '<td>' +
+            (hasPerm("parcels_confirm") && !locked ?
+              '<button type="button" class="btn-mini ok" data-action="confirmParcel" data-idx="' + i + '">تأكيد الاستلام</button>' : '') +
+            (hasPerm("materials_manage") && (!locked || isSuperior()) ?
+              '<button type="button" class="btn-mini" data-action="editParcel" data-idx="' + i + '">تعديل</button>' +
+              '<button type="button" class="btn-mini danger" data-action="deleteParcel" data-idx="' + i + '">حذف</button>' : '') +
+            (locked && isSuperior() ?
+              '<button type="button" class="btn-mini" data-action="toggleLockParcel" data-idx="' + i + '">فتح القفل</button>' : '') +
+          '</td>' +
+        '</tr>'
+      );
+    }).join("") : '<tr><td colspan="5" style="color:var(--muted); padding:14px;">لا توجد طرود مسجلة بعد.</td></tr>';
+
+    const matFormHtml = hasPerm("materials_manage") ? (
+      '<div class="card">' +
+        '<div class="card-title"><span>تسجيل حركة مواد أولية / إكسسوارات وربطها بالأوردر والمستودع</span></div>' +
+        '<form id="matForm" data-form="material">' +
+          '<div class="row-3">' +
+            '<div><label>نوع الحركة:</label>' + renderComboWithManual("matTypeSel", "matTypeMan", matTypes, "", "صرف للمعمل / مرتجع / إدخال") + '</div>' +
+            '<div><label>الجهة / المعمل:</label>' + renderComboWithManual("matWsSel", "matWsMan", wsOptions, "", "اكتب أو عدّل اسم المعمل يدوياً") + '</div>' +
+            '<div><label>رقم الأوردر المرتبط:</label>' + renderComboWithManual("matOrdSel", "matOrdMan", orderCodes, "", "اختياري: رقم الأوردر") + '</div>' +
+          '</div>' +
+          '<div class="row-3">' +
+            '<div><label>اسم المادة / القماش / الفرو (إلزامي):</label><input type="text" id="matName" placeholder="اكتب اسم المادة يدوياً" /></div>' +
+            '<div><label>الإكسسوارات (سحابات، كبس، أقفال، ليبلات، كراتين):</label><input type="text" id="matAcc" placeholder="تفاصيل الإكسسوارات أو اللفة" /></div>' +
+            '<div><label>هدر / سماحية (يدوي):</label><input type="number" step="any" id="matWaste" value="0" /></div>' +
+          '</div>' +
+          '<div class="row-3">' +
+            '<div><label>الكمية / الوزن / العدد:</label><input type="number" step="any" id="matQty" value="0" /></div>' +
+            '<div><label>الوحدة:</label>' + renderComboWithManual("matUnitSel", "matUnitMan", unitOptions, "متر", "متر / كغ / قطعة / لفة") + '</div>' +
+            '<div><label>ملاحظات يدوية:</label><input type="text" id="matNote" placeholder="تفاصيل إضافية" /></div>' +
+          '</div>' +
+          '<label style="display:flex; align-items:center; gap:8px; cursor:pointer; background:#f8fafc; padding:8px 10px; border-radius:10px; border:1px solid var(--border);">' +
+            '<input type="checkbox" id="matSyncStock" checked style="width:16px; height:16px;" />' +
+            '<span>تحديث رصيد المستودع آلياً (خصم عند الصرف للمعمل، وإضافة عند الإدخال أو المرتجع)</span>' +
+          '</label>' +
+          '<button type="submit" class="btn btn-gold">تسجيل حركة المواد</button>' +
+        '</form>' +
+      '</div>'
+    ) : '';
+
+    const parcelFormHtml = hasPerm("materials_manage") ? (
+      '<form id="parcelForm" data-form="parcel" style="margin-bottom:12px;">' +
+        '<div class="row-3">' +
+          '<div><label>رقم الطرد / السند (إلزامي):</label><input type="text" id="prcCode" placeholder="مثال: PRC-01" /></div>' +
+          '<div><label>الجهة / المعمل / العميل:</label>' + renderComboWithManual("prcDestSel", "prcDestMan", wsOptions, "", "اكتب أو عدّل اسم الجهة يدوياً") + '</div>' +
+          '<div><label>رقم الأوردر المرتبط:</label>' + renderComboWithManual("prcOrdSel", "prcOrdMan", orderCodes, "", "اختياري: رقم الأوردر") + '</div>' +
+        '</div>' +
+        '<div class="row-3">' +
+          '<div><label>عدد القطع في الطرد:</label><input type="number" id="prcQty" value="0" /></div>' +
+          '<div><label>نوع الشحنة:</label>' + renderComboWithManual("prcShipSel", "prcShipMan", ["جزئي", "كامل"], "جزئي", "جزئي / كامل") + '</div>' +
+          '<div><label>حالة الطرد:</label>' + renderComboWithManual("prcStatusSel", "prcStatusMan", parcelStatuses, "جاهز للتسليم", "اكتب أو عدّل الحالة يدوياً") + '</div>' +
+        '</div>' +
+        '<label style="display:flex; align-items:center; gap:8px; cursor:pointer; background:#f8fafc; padding:8px 10px; border-radius:10px; border:1px solid var(--border);">' +
+          '<input type="checkbox" id="prcSyncOrder" checked style="width:16px; height:16px;" />' +
+          '<span>تحديث كمية التسليم في الأوردر المرتبط آلياً عند تسجيل الطرد</span>' +
+        '</label>' +
+        '<button type="submit" class="btn btn-green">تسجيل الطرد</button>' +
+      '</form>'
+    ) : '';
+
+    return (
+      matFormHtml +
+      '<div class="card">' +
+        '<div class="card-title"><span>سجل حركات المواد والهدر (' + DB.movements.length + ')</span></div>' +
+        '<div class="table-wrap">' +
+          '<table>' +
+            '<thead><tr><th>النوع</th><th>الجهة / المعمل</th><th>المادة / الإكسسوارات</th><th>الكمية</th><th>الهدر</th><th>الأوردر</th><th>إجراءات</th></tr></thead>' +
+            '<tbody>' + matRows + '</tbody>' +
+          '</table>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="card-title"><span>الطرود والإرساليات وتأكيد الاستلام (' + DB.parcels.length + ')</span></div>' +
+        parcelFormHtml +
+        '<div class="table-wrap">' +
+          '<table>' +
+            '<thead><tr><th>رقم الطرد / التوثيق</th><th>الجهة / الأوردر</th><th>القطع / الشحن</th><th>الحالة</th><th>إجراءات</th></tr></thead>' +
+            '<tbody>' + prcRows + '</tbody>' +
+          '</table>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function openEditMatModal(i) {
+    const m = DB.movements[i];
+    if (!m) return;
+    const matTypes = ["صرف للمعمل", "مرتجع للمستودع", "إدخال للمستودع"];
+    const wsOptions = DB.users.filter(function(u) { return u.role === "WS"; }).map(function(u) { return u.workshop || u.name; });
+    const unitOptions = ["متر", "كغ", "قطعة", "لفة"];
+
+    document.getElementById("genericModalBody").innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
+        '<b style="color:var(--navy);">✏️ تعديل حركة مادة</b>' +
+        '<button type="button" class="btn-mini danger" data-action="closeGenericModal">إغلاق ✕</button>' +
+      '</div>' +
+      '<label>النوع:</label>' + renderComboWithManual("edMatTypeSel", "edMatTypeMan", matTypes, m.type, "تعديل نوع الحركة يدوياً") +
+      '<label>الجهة / المعمل:</label>' + renderComboWithManual("edMatWsSel", "edMatWsMan", wsOptions, m.workshop, "تعديل الجهة/المعمل يدوياً") +
+      '<label>المادة:</label><input type="text" id="edMatItem" value="' + esc(m.item) + '" />' +
+      '<label>الإكسسوارات / اللفة:</label><input type="text" id="edMatAcc" value="' + esc(m.accInfo || "") + '" />' +
+      '<div class="row-3">' +
+        '<div><label>الكمية:</label><input type="number" step="any" id="edMatQty" value="' + m.qty + '" /></div>' +
+        '<div><label>الهدر:</label><input type="number" step="any" id="edMatWaste" value="' + (m.wasteQty || 0) + '" /></div>' +
+        '<div><label>الوحدة:</label>' + renderComboWithManual("edMatUnitSel", "edMatUnitMan", unitOptions, m.unit || "", "تعديل الوحدة يدوياً") + '</div>' +
+      '</div>' +
+      '<label>ملاحظات:</label><input type="text" id="edMatNote" value="' + esc(m.note || "") + '" />' +
+      '<button type="button" class="btn btn-green" id="saveEdMatBtn">حفظ التعديل</button>';
+    document.getElementById("genericModal").classList.remove("hidden");
+    document.getElementById("saveEdMatBtn").onclick = function() {
+      DB.movements[i] = Object.assign({}, m, {
+        type: readComboValue("edMatTypeSel", "edMatTypeMan", m.type),
+        workshop: readComboValue("edMatWsSel", "edMatWsMan", m.workshop),
+        item: document.getElementById("edMatItem").value.trim() || m.item,
+        accInfo: document.getElementById("edMatAcc").value.trim(),
+        qty: Number(document.getElementById("edMatQty").value) || 0,
+        wasteQty: Number(document.getElementById("edMatWaste").value) || 0,
+        unit: readComboValue("edMatUnitSel", "edMatUnitMan", m.unit || ""),
+        note: document.getElementById("edMatNote").value.trim()
+      });
+      saveDB();
+      closeGenericModal();
+      showToast("تم حفظ تعديل حركة المادة.");
+      renderCurrentTab();
+    };
+  }
+
+  function openEditParcelModal(i) {
+    const p = DB.parcels[i];
+    if (!p) return;
+    if (isParcelLocked(p) && !isSuperior()) {
+      showToast("هذا الطرد مقفل بعد تأكيد الاستلام.", true);
+      return;
+    }
+    const wsOptions = DB.users.filter(function(u) { return u.role === "WS"; }).map(function(u) { return u.workshop || u.name; });
+    const parcelStatuses = ["جاهز للتسليم", "تم الإرسال", "مستلم", "قيد التجهيز"];
+
+    document.getElementById("genericModalBody").innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
+        '<b style="color:var(--navy);">✏️ تعديل بيانات الطرد</b>' +
+        '<button type="button" class="btn-mini danger" data-action="closeGenericModal">إغلاق ✕</button>' +
+      '</div>' +
+      '<label>رقم الطرد:</label><input type="text" id="edPrcCode" value="' + esc(p.code) + '" />' +
+      '<label>الجهة:</label>' + renderComboWithManual("edPrcDestSel", "edPrcDestMan", wsOptions, p.dest, "تعديل الجهة يدوياً") +
+      '<div class="row-2">' +
+        '<div><label>القطع:</label><input type="number" id="edPrcQty" value="' + p.qty + '" /></div>' +
+        '<div><label>الحالة:</label>' + renderComboWithManual("edPrcStatusSel", "edPrcStatusMan", parcelStatuses, p.status, "تعديل حالة الطرد يدوياً") + '</div>' +
+      '</div>' +
+      '<label>ملاحظات:</label><input type="text" id="edPrcNote" value="' + esc(p.note || "") + '" />' +
+      '<button type="button" class="btn btn-green" id="saveEdPrcBtn">حفظ التعديل</button>';
+    document.getElementById("genericModal").classList.remove("hidden");
+    document.getElementById("saveEdPrcBtn").onclick = function() {
+      const nextSt = readComboValue("edPrcStatusSel", "edPrcStatusMan", p.status);
+      DB.parcels[i] = Object.assign({}, p, {
+        code: document.getElementById("edPrcCode").value.trim() || p.code,
+        dest: readComboValue("edPrcDestSel", "edPrcDestMan", p.dest),
+        qty: Number(document.getElementById("edPrcQty").value) || 0,
+        status: nextSt,
+        confirmed: nextSt === "مستلم" ? true : Boolean(p.confirmed),
+        locked: nextSt === "مستلم" ? true : Boolean(p.locked),
+        note: document.getElementById("edPrcNote").value.trim()
+      });
+      saveDB();
+      closeGenericModal();
+      showToast("تم حفظ تعديل الطرد.");
+      renderCurrentTab();
+    };
+  }
+
+  function viewStock() {
+    const unitOptions = ["متر", "كغ", "قطعة", "لفة"];
+    const stkRows = DB.stock.length ? DB.stock.map(function(s, i) {
+      const minL = Number(s.minLimit) || 0;
+      const q = Number(s.qty) || 0;
+      const isLow = minL > 0 && q <= minL;
+      return (
+        '<tr>' +
+          '<td><b>' + esc(s.code) + '</b></td>' +
+          '<td>' + esc(s.name) + '</td>' +
+          '<td><b>' + q + '</b></td>' +
+          '<td>' + esc(s.unit || "") + '</td>' +
+          '<td>' + (minL > 0 ? minL : "—") + '</td>' +
+          '<td>' + (isLow ? '<span class="badge b-red">حد أدنى حرج</span>' : '<span class="badge b-green">متوفر</span>') + '</td>' +
+          '<td>' +
+            '<button type="button" class="btn-mini" data-action="editStock" data-idx="' + i + '">تعديل</button>' +
+            '<button type="button" class="btn-mini danger" data-action="deleteStock" data-idx="' + i + '">حذف</button>' +
+          '</td>' +
+        '</tr>'
+      );
+    }).join("") : '<tr><td colspan="7" style="color:var(--muted); padding:16px;">المستودع مفرغ حالياً.</td></tr>';
+
+    return (
+      '<div class="card">' +
+        '<div class="card-title"><span>جرد المستودع والحد الأدنى للتنبيه</span></div>' +
+        '<form id="stockForm" data-form="stock">' +
+          '<div class="row-3">' +
+            '<div><label>كود الصنف (إلزامي):</label><input type="text" id="stkCode" placeholder="مثال: ITM-01" /></div>' +
+            '<div><label>اسم الصنف (إلزامي):</label><input type="text" id="stkName" placeholder="اكتب اسم الصنف يدوياً" /></div>' +
+            '<div><label>الرصيد / الكمية:</label><input type="number" step="any" id="stkQty" value="0" /></div>' +
+          '</div>' +
+          '<div class="row-3">' +
+            '<div><label>الوحدة:</label>' + renderComboWithManual("stkUnitSel", "stkUnitMan", unitOptions, "متر", "متر / كغ / قطعة / لفة") + '</div>' +
+            '<div><label>الحد الأدنى للتنبيه:</label><input type="number" step="any" id="stkMin" min="0" value="0" /></div>' +
+            '<div><label>ملاحظات الجرد:</label><input type="text" id="stkNote" placeholder="موقع الرف أو ملاحظات" /></div>' +
+          '</div>' +
+          '<button type="submit" class="btn btn-primary">حفظ الصنف في الجرد</button>' +
+        '</form>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="card-title"><span>جدول جرد المستودع (' + DB.stock.length + ')</span></div>' +
+        '<div class="table-wrap">' +
+          '<table>' +
+            '<thead><tr><th>الكود</th><th>الصنف</th><th>الكمية</th><th>الوحدة</th><th>الحد الأدنى</th><th>الحالة</th><th>إجراءات</th></tr></thead>' +
+            '<tbody>' + stkRows + '</tbody>' +
+          '</table>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function openEditStockModal(i) {
+    const s = DB.stock[i];
+    if (!s) return;
+    const unitOptions = ["متر", "كغ", "قطعة", "لفة"];
+
+    document.getElementById("genericModalBody").innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
+        '<b style="color:var(--navy);">✏️ تعديل صنف في المستودع</b>' +
+        '<button type="button" class="btn-mini danger" data-action="closeGenericModal">إغلاق ✕</button>' +
+      '</div>' +
+      '<label>الكود:</label><input type="text" id="edStkCode" value="' + esc(s.code) + '" />' +
+      '<label>الصنف:</label><input type="text" id="edStkName" value="' + esc(s.name) + '" />' +
+      '<div class="row-3">' +
+        '<div><label>الكمية:</label><input type="number" step="any" id="edStkQty" value="' + s.qty + '" /></div>' +
+        '<div><label>الوحدة:</label>' + renderComboWithManual("edStkUnitSel", "edStkUnitMan", unitOptions, s.unit || "", "تعديل الوحدة يدوياً") + '</div>' +
+        '<div><label>الحد الأدنى للتنبيه:</label><input type="number" step="any" id="edStkMin" value="' + (s.minLimit || 0) + '" /></div>' +
+      '</div>' +
+      '<label>ملاحظات:</label><input type="text" id="edStkNote" value="' + esc(s.note || "") + '" />' +
+      '<button type="button" class="btn btn-green" id="saveEdStkBtn">حفظ التعديل</button>';
+    document.getElementById("genericModal").classList.remove("hidden");
+    document.getElementById("saveEdStkBtn").onclick = function() {
+      DB.stock[i] = {
+        code: document.getElementById("edStkCode").value.trim() || s.code,
+        name: document.getElementById("edStkName").value.trim() || s.name,
+        qty: Number(document.getElementById("edStkQty").value) || 0,
+        unit: readComboValue("edStkUnitSel", "edStkUnitMan", s.unit || ""),
+        minLimit: Number(document.getElementById("edStkMin").value) || 0,
+        note: document.getElementById("edStkNote").value.trim()
+      };
+      saveDB();
+      closeGenericModal();
+      showToast("تم حفظ تعديل الصنف.");
+      renderCurrentTab();
+    };
+  }
+
+  function viewWorkshops() {
+    const namesSet = new Set();
+    DB.users.forEach(function(u) { if (u.role === "WS") namesSet.add(u.workshop || u.name); });
+    DB.orders.forEach(function(o) { if (o.workshop) namesSet.add(o.workshop); });
+    DB.movements.forEach(function(m) { if (m.workshop) namesSet.add(m.workshop); });
+    DB.parcels.forEach(function(p) { if (p.dest) namesSet.add(p.dest); });
+    const wsNames = Array.from(namesSet);
+
+    const rows = wsNames.length ? wsNames.map(function(ws) {
+      const wsOrd = DB.orders.filter(function(o) { return o.workshop === ws; });
+      const reqQty = wsOrd.reduce(function(s, o) { return s + (Number(o.qty) || 0); }, 0);
+      const delQty = wsOrd.reduce(function(s, o) { return s + (Number(o.delivered) || 0); }, 0);
+      const remQty = Math.max(0, reqQty - delQty);
+
+      const wsMov = DB.movements.filter(function(m) { return m.workshop === ws; });
+      const issuedMat = wsMov.filter(function(m) { return m.type === "صرف للمعمل"; }).reduce(function(s, m) { return s + (Number(m.qty) || 0); }, 0);
+      const returnedMat = wsMov.filter(function(m) { return m.type === "مرتجع للمستودع"; }).reduce(function(s, m) { return s + (Number(m.qty) || 0); }, 0);
+      const wasteMat = wsMov.reduce(function(s, m) { return s + (Number(m.wasteQty) || 0); }, 0);
+      const netMat = Math.max(0, issuedMat - returnedMat - wasteMat);
+
+      const matchPct = reqQty > 0 ? Math.min(100, Math.round((delQty / reqQty) * 100)) : 0;
+      const diffFlag = wasteMat > 0 ? '<span class="badge b-amber">هدر ' + wasteMat + '</span>' : '<span class="badge b-green">مطابق</span>';
+
+      return (
+        '<tr>' +
+          '<td><b>' + esc(ws) + '</b></td>' +
+          '<td>' + wsOrd.length + '</td>' +
+          '<td>' + delQty + ' / ' + reqQty + ' (متبقي ' + remQty + ')</td>' +
+          '<td>' + issuedMat + '</td>' +
+          '<td>' + returnedMat + '</td>' +
+          '<td>' + wasteMat + '</td>' +
+          '<td><b>' + netMat + '</b></td>' +
+          '<td>' + matchPct + '% ' + diffFlag + '</td>' +
+        '</tr>'
+      );
+    }).join("") : '<tr><td colspan="8" style="color:var(--muted); padding:16px;">لا توجد بيانات معامل أو حسابات مسجلة بعد.</td></tr>';
+
+    return (
+      '<div class="card">' +
+        '<div class="card-title">' +
+          '<span>كشف المعامل وتقرير المقارنة والمطابقة (المصروف مقابل المُسلَّم والمرتجع والهدر)</span>' +
+          '<div class="toolbar-actions">' +
+            '<input type="date" id="wsDateFilter" value="' + esc(filterDate) + '" style="width:auto; padding:5px 8px; font-size:12px;" />' +
+            (hasPerm("export_print") ? '<button type="button" class="btn-mini" data-action="printPage">طباعة الكشف</button>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="table-wrap">' +
+          '<table>' +
+            '<thead><tr><th>المعمل</th><th>الأوردرات</th><th>المسلم / المطلوب</th><th>المصروف</th><th>المرتجع</th><th>الهدر</th><th>صافي الاستهلاك</th><th>المطابقة</th></tr></thead>' +
+            '<tbody>' + rows + '</tbody>' +
+          '</table>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function viewAlerts() {
+    const alerts = getAlertsCollection();
+    const listHtml = alerts.length ? alerts.map(function(a) {
+      const cls = a.level === "danger" ? "b-red" : "b-amber";
+      return (
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px; border-bottom:1px solid var(--border); flex-wrap:wrap;">' +
+          '<div style="font-size:12.5px; font-weight:700;"><span class="badge ' + cls + '" style="margin-left:6px;">' + (a.level === "danger" ? "عاجل" : "تنبيه") + '</span>' + esc(a.text) + '</div>' +
+          '<button type="button" class="btn-mini" data-action="switchTab" data-tab="' + a.tab + '">فتح القسم</button>' +
+        '</div>'
+      );
+    }).join("") : '<div style="padding:18px; text-align:center; color:var(--muted); font-size:13px;">لا توجد تنبيهات نشطة حالياً.</div>';
+
+    return (
+      '<div class="card">' +
+        '<div class="card-title"><span>مركز التنبيهات والإشعارات الداخلية (' + alerts.length + ')</span></div>' +
+        listHtml +
+      '</div>'
+    );
+  }
+
+  // لوحة المهندس محمد سليم القاق مع تسمية الصلاحية واختيار الصلاحيات التشغيلية المحددة (ما عدا الإدارة العليا)
+  function renderAdminTab(tab) {
+    activeAdminTab = tab || "workshops";
+    ["workshops", "orders", "backup", "audit"].forEach(function(k) {
+      const btn = document.getElementById("atab_" + (k === "workshops" ? "ws" : k === "orders" ? "ord" : k === "backup" ? "bkp" : "aud"));
+      if (btn) btn.style.background = (k === activeAdminTab) ? "#d97706" : "rgba(255,255,255,0.15)";
+    });
+
+    const body = document.getElementById("adminTabBody");
+    if (!body) return;
+
+    if (activeAdminTab === "workshops") {
+      const permDropdownOpts = OPERATIONAL_PERM_OPTIONS.map(function(p) {
+        return '<option value="' + esc(p.key) + '">' + esc(p.label) + '</option>';
+      }).join("");
+
+      const permCheckboxesHtml = OPERATIONAL_PERM_OPTIONS.map(function(p) {
+        const checked = WORKER_DEFAULT_PERMS.indexOf(p.key) !== -1 ? " checked" : "";
+        return (
+          '<label class="perm-check-item">' +
+            '<input type="checkbox" class="new-usr-perm-cb" value="' + esc(p.key) + '"' + checked + ' />' +
+            '<span>' + esc(p.label) + '</span>' +
+          '</label>'
+        );
+      }).join("");
+
+      const usrRows = DB.users.map(function(u, idx) {
+        const actBadge = u.active !== false ? '<span class="badge b-green">نشط</span>' : '<span class="badge b-red">موقوف</span>';
+        const permCount = Array.isArray(u.perms) ? u.perms.length : 0;
+        return (
+          '<tr>' +
+            '<td><b>' + esc(u.id) + '</b></td>' +
+            '<td>' + esc(u.name) + '</td>' +
+            '<td>' + esc(u.roleTitle || u.role) + '</td>' +
+            '<td>' + (u.role === "GM" ? "كافة الصلاحيات" : permCount + " صلاحية") + '</td>' +
+            '<td>' + esc(u.pin) + '</td>' +
+            '<td>' + actBadge + '</td>' +
+            '<td><button type="button" class="btn-mini" data-action="toggleUserActive" data-idx="' + idx + '">' + (u.active !== false ? "إيقاف" : "تفعيل") + '</button></td>' +
+          '</tr>'
+        );
+      }).join("");
+
+      body.innerHTML =
+        '<div style="background:#1e293b; border-radius:12px; padding:12px; border:1px solid #334155; margin-bottom:12px;">' +
+          '<b style="color:#fbbf24; font-size:13px;">إضافة حساب معمل أو عامل أو مستخدم وتسمية صلاحيته</b>' +
+          '<div class="row-3">' +
+            '<div><label style="color:#cbd5e1;">كود الحساب:</label><input type="text" id="newUsrId" placeholder="مثال: WS01 أو EMP01" /></div>' +
+            '<div><label style="color:#cbd5e1;">اسم المعمل / العامل:</label><input type="text" id="newUsrName" placeholder="اسم المعمل أو العامل" /></div>' +
+            '<div><label style="color:#cbd5e1;">تسمية الصلاحية (من قبلك):</label><input type="text" id="newUsrRoleTitle" class="manual-edit-input" value="عامل إنتاج" placeholder="اكتب تسمية الصلاحية أو الدور" /></div>' +
+          '</div>' +
+          '<div class="perm-box">' +
+            '<div class="perm-box-title">' +
+              '<span>اختيار صلاحيات محددة (جميع الصلاحيات المتاحة ما عدا الإدارة العليا)</span>' +
+              '<div style="display:flex; gap:6px;">' +
+                '<button type="button" class="btn-mini" data-action="selectAllPerms">تحديد الكل</button>' +
+                '<button type="button" class="btn-mini" data-action="clearAllPerms">إلغاء الكل</button>' +
+              '</div>' +
+            '</div>' +
+            '<label style="color:#cbd5e1; margin-top:4px;">قائمة الصلاحيات المتاحة للاختيار (إضافة/مزامنة مع خانة التعديل الصفراء):</label>' +
+            '<select id="permDropdownSelect">' +
+              '<option value="">— اختر صلاحية من القائمة لإضافتها أو مزامنتها —</option>' +
+              permDropdownOpts +
+            '</select>' +
+            '<label style="color:#fde68a; margin-top:6px;">خانة التعديل اليدوي للصلاحيات / التسمية (متزامنة):</label>' +
+            '<input type="text" id="permManualSyncInput" class="manual-edit-input" value="متابعة الأوردرات وتأكيد الاستلام" placeholder="عدّل أو اكتب وصف الصلاحية يدوياً هنا" />' +
+            '<div class="perm-checklist" id="newUsrPermChecklist">' + permCheckboxesHtml + '</div>' +
+          '</div>' +
+          '<div class="row-2">' +
+            '<div><label style="color:#cbd5e1;">بريد Gmail:</label><input type="text" id="newUsrEmail" placeholder="worker@gmail.com" /></div>' +
+            '<div><label style="color:#cbd5e1;">كلمة المرور:</label><input type="text" id="newUsrPin" placeholder="رمز الدخول" /></div>' +
+          '</div>' +
+          '<button type="button" class="btn btn-green" data-action="addUserFromAdmin">+ حفظ الحساب والصلاحيات المحددة</button>' +
+        '</div>' +
+        '<div class="table-wrap">' +
+          '<table>' +
+            '<thead><tr><th>الكود</th><th>الاسم / المعمل</th><th>تسمية الصلاحية</th><th>الصلاحيات</th><th>الرمز</th><th>الحالة</th><th>إجراء</th></tr></thead>' +
+            '<tbody>' + usrRows + '</tbody>' +
+          '</table>' +
+        '</div>';
+    } else if (activeAdminTab === "orders") {
+      const admOrdRows = DB.orders.length ? DB.orders.map(function(o, idx) {
+        return (
+          '<tr>' +
+            '<td><b>' + esc(o.code) + '</b></td>' +
+            '<td>' + esc(o.workshop) + '</td>' +
+            '<td>' + esc(o.model) + '</td>' +
+            '<td>' + o.delivered + ' / ' + o.qty + '</td>' +
+            '<td>' + esc(o.status) + '</td>' +
+            '<td><button type="button" class="btn-mini danger" data-action="adminDeleteOrder" data-idx="' + idx + '">حذف</button></td>' +
+          '</tr>'
+        );
+      }).join("") : '<tr><td colspan="6" style="color:#94a3b8; padding:14px;">لا توجد أوردرات في النظام حالياً.</td></tr>';
+
+      body.innerHTML =
+        '<div class="table-wrap">' +
+          '<table>' +
+            '<thead><tr><th>الأوردر</th><th>المعمل</th><th>الموديل</th><th>الكمية</th><th>الحالة</th><th>إجراء</th></tr></thead>' +
+            '<tbody>' + admOrdRows + '</tbody>' +
+          '</table>' +
+        '</div>';
+    } else if (activeAdminTab === "backup") {
+      body.innerHTML =
+        '<p style="font-size:12px; color:#cbd5e1;">تصدير أو استيراد نسخة احتياطية كاملة (JSON) أو تفريغ المنظومة بالكامل.</p>' +
+        '<div class="row-2">' +
+          '<button type="button" class="btn btn-gold" data-action="exportJson">⬇️ تحميل نسخة احتياطية JSON</button>' +
+          '<button type="button" class="btn btn-primary" data-action="triggerImportJson">⬆️ استيراد نسخة JSON</button>' +
+        '</div>' +
+        '<input type="file" id="impJsonFile" accept=".json,application/json" class="hidden" />' +
+        '<button type="button" class="btn btn-red" data-action="wipeAllData">🗑️ تفريغ كافة البيانات (إعادة إلى الصفر)</button>';
+    } else if (activeAdminTab === "audit") {
+      const audRows = DB.audit.length ? DB.audit.map(function(a) {
+        return '<tr><td>' + esc(a.time) + '</td><td>' + esc(a.actor) + '</td><td>' + esc(a.action) + '</td><td>' + esc(a.details) + '</td></tr>';
+      }).join("") : '<tr><td colspan="4" style="color:#94a3b8; padding:14px;">لا توجد سجلات تدقيق بعد.</td></tr>';
+
+      body.innerHTML =
+        '<div class="table-wrap">' +
+          '<table>' +
+            '<thead><tr><th>الوقت</th><th>المنفذ</th><th>العملية</th><th>التفاصيل</th></tr></thead>' +
+            '<tbody>' + audRows + '</tbody>' +
+          '</table>' +
+        '</div>';
+    }
+  }
+
+  function exportBackupJSON() {
+    const blob = new Blob([JSON.stringify(DB, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "almaari_erp_backup_" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("تم تصدير ملف JSON بنجاح.");
+  }
+
+  function exportOrdersCSV() {
+    const headers = ["OrderCode", "Workshop", "Model", "Sizes", "Colors", "RollInfo", "Qty", "Delivered", "Shipment", "Status", "DueDate"];
+    const lines = [headers.join(",")];
+    DB.orders.forEach(function(o) {
+      const row = [
+        o.code, o.workshop, o.model, o.sizes || "", o.colors || "",
+        o.rollInfo || "", o.qty || 0, o.delivered || 0, o.shipmentType || "",
+        o.status || "", o.dueDate || ""
+      ].map(function(v) {
+        return '"' + String(v || "").replace(/"/g, '""') + '"';
+      });
+      lines.push(row.join(","));
+    });
+    const blob = new Blob(["﻿" + lines.join("
+")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "almaari_orders_" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("تم تصدير ملف CSV بنجاح.");
+  }
+
+  function syncStockByMovement(type, itemName, qty, unit) {
+    const delta = Number(qty) || 0;
+    if (!itemName || delta === 0) return;
+    let found = DB.stock.find(function(s) { return s.name.toLowerCase() === itemName.toLowerCase(); });
+    if (!found) {
+      found = {
+        code: "STK-" + (DB.stock.length + 1),
+        name: itemName,
+        qty: 0,
+        unit: unit || "متر",
+        minLimit: 0,
+        note: "مزامنة تلقائية"
+      };
+      DB.stock.unshift(found);
+    }
+    if (type === "صرف للمعمل") {
+      found.qty = Math.max(0, (Number(found.qty) || 0) - delta);
+    } else if (type === "إدخال للمستودع" || type === "مرتجع للمستودع") {
+      found.qty = (Number(found.qty) || 0) + delta;
+    }
+  }
+
+  function syncOrderByParcel(orderCode, qty, shipmentType) {
+    const addQty = Number(qty) || 0;
+    if (!orderCode || addQty === 0) return;
+    const ord = DB.orders.find(function(o) { return o.code.toLowerCase() === orderCode.toLowerCase(); });
+    if (!ord) return;
+    ord.delivered = (Number(ord.delivered) || 0) + addQty;
+    if (shipmentType) ord.shipmentType = shipmentType;
+    if (ord.delivered >= (Number(ord.qty) || 0) && (Number(ord.qty) || 0) > 0) {
+      ord.status = "مكتمل";
+      ord.locked = true;
+    }
+  }
+
+  // تفويض موحّد لكافة النقرات داخل التطبيق لضمان استجابة 100% على الهاتف والمتصفح
+  document.addEventListener("click", function(e) {
+    const actionEl = e.target.closest("[data-action]");
+    if (!actionEl) return;
+    const act = actionEl.getAttribute("data-action");
+    const idxAttr = actionEl.getAttribute("data-idx");
+    const idx = idxAttr !== null ? Number(idxAttr) : -1;
+
+    if (act === "secretTap") {
+      secretTap();
+    } else if (act === "login") {
+      handleLogin();
+    } else if (act === "logout") {
+      logout();
+    } else if (act === "switchTab") {
+      switchTab(actionEl.getAttribute("data-tab"));
+    } else if (act === "closeAdminModal") {
+      closeAdminModal();
+    } else if (act === "verifyEngPass") {
+      verifyEngineerSecret();
+    } else if (act === "adminTab") {
+      renderAdminTab(actionEl.getAttribute("data-tab"));
+    } else if (act === "closeGenericModal") {
+      closeGenericModal();
+    } else if (act === "confirmCancel") {
+      closeConfirmBar();
+    } else if (act === "confirmOk") {
+      const cb = pendingConfirmCallback;
+      closeConfirmBar();
+      if (typeof cb === "function") cb();
+    } else if (act === "exportJson") {
+      exportBackupJSON();
+    } else if (act === "exportCsv") {
+      exportOrdersCSV();
+    } else if (act === "printPage") {
+      window.print();
+    } else if (act === "viewImg") {
+      const kind = actionEl.getAttribute("data-img-kind");
+      const o = DB.orders[idx];
+      if (!o) return;
+      if (kind === "order" && o.orderImg) openImageLightbox(o.orderImg, "صورة الأوردر — " + o.code);
+      if (kind === "model" && o.modelImg) openImageLightbox(o.modelImg, "صورة الموديل — " + o.model);
+    } else if (act === "editOrder") {
+      openEditOrderModal(idx);
+    } else if (act === "deleteOrder") {
+      const o = DB.orders[idx];
+      if (!o) return;
+      if (isOrderLocked(o) && !isSuperior()) {
+        showToast("هذا الأوردر مقفل ولا يمكن حذفه بدون صلاحية الإدارة العليا.", true);
+        return;
+      }
+      askInAppConfirm("هل أنت متأكد من حذف الأوردر (" + o.code + ")؟", function() {
+        DB.orders.splice(idx, 1);
+        addAudit("حذف أوردر", "حذف الأوردر " + o.code);
+        showToast("تم حذف الأوردر.");
+        renderCurrentTab();
+      });
+    } else if (act === "toggleLockOrder") {
+      if (!isSuperior()) return;
+      const o = DB.orders[idx];
+      if (!o) return;
+      o.locked = !isOrderLocked(o);
+      saveDB();
+      showToast(o.locked ? "تم قفل الأوردر." : "تم فتح قفل الأوردر.");
+      renderCurrentTab();
+    } else if (act === "confirmParcel") {
+      const p = DB.parcels[idx];
+      if (!p) return;
+      p.status = "مستلم";
+      p.confirmed = true;
+      p.locked = true;
+      p.confirmedAt = new Date().toLocaleString("ar-SY");
+      addAudit("تأكيد استلام طرد", "الطرد " + p.code + " (" + p.dest + ")");
+      showToast("تم تأكيد استلام الطرد وتوثيق الوقت.");
+      renderCurrentTab();
+    } else if (act === "editParcel") {
+      openEditParcelModal(idx);
+    } else if (act === "deleteParcel") {
+      const p = DB.parcels[idx];
+      if (!p) return;
+      if (isParcelLocked(p) && !isSuperior()) {
+        showToast("هذا الطرد مقفل بعد تأكيد الاستلام.", true);
+        return;
+      }
+      askInAppConfirm("هل أنت متأكد من حذف الطرد (" + p.code + ")؟", function() {
+        DB.parcels.splice(idx, 1);
+        saveDB();
+        showToast("تم حذف الطرد.");
+        renderCurrentTab();
+      });
+    } else if (act === "toggleLockParcel") {
+      if (!isSuperior()) return;
+      const p = DB.parcels[idx];
+      if (!p) return;
+      p.locked = !isParcelLocked(p);
+      p.confirmed = p.locked;
+      saveDB();
+      showToast(p.locked ? "تم قفل الطرد." : "تم فتح قفل الطرد.");
+      renderCurrentTab();
+    } else if (act === "editMat") {
+      openEditMatModal(idx);
+    } else if (act === "deleteMat") {
+      const m = DB.movements[idx];
+      if (!m) return;
+      askInAppConfirm("هل أنت متأكد من حذف حركة المادة (" + m.item + ")؟", function() {
+        DB.movements.splice(idx, 1);
+        saveDB();
+        showToast("تم حذف حركة المادة.");
+        renderCurrentTab();
+      });
+    } else if (act === "editStock") {
+      openEditStockModal(idx);
+    } else if (act === "deleteStock") {
+      const s = DB.stock[idx];
+      if (!s) return;
+      askInAppConfirm("هل أنت متأكد من حذف الصنف (" + s.name + ") من الجرد؟", function() {
+        DB.stock.splice(idx, 1);
+        saveDB();
+        showToast("تم حذف الصنف من الجرد.");
+        renderCurrentTab();
+      });
+    } else if (act === "selectAllPerms") {
+      document.querySelectorAll(".new-usr-perm-cb").forEach(function(cb) { cb.checked = true; });
+      const man = document.getElementById("permManualSyncInput");
+      if (man) man.value = OPERATIONAL_PERM_OPTIONS.map(function(p) { return p.label; }).join(" | ");
+    } else if (act === "clearAllPerms") {
+      document.querySelectorAll(".new-usr-perm-cb").forEach(function(cb) { cb.checked = false; });
+      const man = document.getElementById("permManualSyncInput");
+      if (man) man.value = "";
+    } else if (act === "addUserFromAdmin") {
+      const id = document.getElementById("newUsrId").value.trim();
+      const name = document.getElementById("newUsrName").value.trim();
+      const roleTitle = document.getElementById("newUsrRoleTitle").value.trim() || "مستخدم تشغيلي";
+      const email = document.getElementById("newUsrEmail").value.trim();
+      const pin = document.getElementById("newUsrPin").value.trim();
+      if (!id || !name || !pin) {
+        showToast("يرجى إدخال كود الحساب والاسم وكلمة المرور.", true);
+        return;
+      }
+      const selectedPerms = [];
+      document.querySelectorAll(".new-usr-perm-cb:checked").forEach(function(cb) {
+        selectedPerms.push(cb.value);
+      });
+      const roleCode = selectedPerms.indexOf("stock_manage") !== -1 && selectedPerms.indexOf("materials_manage") !== -1 ? "STORE" : "WS";
+      DB.users.push({
+        id: id,
+        name: name,
+        role: roleCode,
+        roleTitle: roleTitle,
+        email: email,
+        pin: pin,
+        workshop: name,
+        perms: selectedPerms,
+        active: true
+      });
+      addAudit("إضافة حساب بصلاحيات محددة", "الحساب " + id + " (" + roleTitle + ") — " + selectedPerms.length + " صلاحية");
+      showToast("تم حفظ الحساب والصلاحيات المحددة.");
+      renderAdminTab("workshops");
+    } else if (act === "toggleUserActive") {
+      if (!DB.users[idx]) return;
+      DB.users[idx].active = !(DB.users[idx].active !== false);
+      saveDB();
+      showToast("تم تحديث حالة الحساب.");
+      renderAdminTab("workshops");
+    } else if (act === "adminDeleteOrder") {
+      if (!DB.orders[idx]) return;
+      DB.orders.splice(idx, 1);
+      saveDB();
+      showToast("تم حذف الأوردر من لوحة المهندس.");
+      renderAdminTab("orders");
+    } else if (act === "triggerImportJson") {
+      const fi = document.getElementById("impJsonFile");
+      if (fi) fi.click();
+    } else if (act === "wipeAllData") {
+      askInAppConfirm("تحذير: سيتم مسح جميع الأوردرات والحركات والطرود والجرد وتصفير المنظومة. هل أنت متأكد؟", function() {
+        DB = createFreshState();
+        saveDB();
+        showToast("تم تفريغ جميع البيانات وإعادة المنظومة إلى الصفر.");
+        renderAdminTab("backup");
+        if (currentUser) renderCurrentTab();
+      });
+    }
+  });
+
+  // تفويض إرسال النماذج
+  document.addEventListener("submit", function(e) {
+    const form = e.target;
+    if (!form || !form.getAttribute) return;
+    const fType = form.getAttribute("data-form");
+    if (!fType) return;
+    e.preventDefault();
+
+    if (fType === "order") {
+      const code = document.getElementById("ordCode").value.trim();
+      const wsVal = readComboValue("ordWsSel", "ordWsMan");
+      const modelVal = readComboValue("ordModelSel", "ordModelMan");
+      const statusVal = readComboValue("ordStatusSel", "ordStatusMan", "قيد التنفيذ");
+      const shipVal = readComboValue("ordShipSel", "ordShipMan", "جزئي");
+      if (!code || !wsVal || !modelVal) {
+        showToast("يرجى إدخال رقم الأوردر وتحديد المعمل والموديل.", true);
+        return;
+      }
+      const newOrd = {
+        code: code,
+        workshop: wsVal,
+        model: modelVal,
+        sizes: document.getElementById("ordSizes").value.trim(),
+        colors: document.getElementById("ordColors").value.trim(),
+        rollInfo: document.getElementById("ordRoll").value.trim(),
+        qty: Number(document.getElementById("ordQty").value) || 0,
+        delivered: Number(document.getElementById("ordDelivered").value) || 0,
+        status: statusVal,
+        shipmentType: shipVal,
+        dueDate: document.getElementById("ordDueDate").value || "",
+        locked: statusVal === "مكتمل",
+        orderImg: draftOrderImg,
+        modelImg: draftModelImg
+      };
+      DB.orders.unshift(newOrd);
+      draftOrderImg = "";
+      draftModelImg = "";
+      addAudit("إضافة أوردر", "الأوردر " + newOrd.code + " — " + newOrd.workshop);
+      showToast("تم حفظ الأوردر بنجاح.");
+      renderCurrentTab();
+    } else if (fType === "material") {
+      const mType = readComboValue("matTypeSel", "matTypeMan", "صرف للمعمل");
+      const mWs = readComboValue("matWsSel", "matWsMan");
+      const mOrd = readComboValue("matOrdSel", "matOrdMan");
+      const mUnit = readComboValue("matUnitSel", "matUnitMan", "متر");
+      const mItem = document.getElementById("matName").value.trim();
+      const mQty = Number(document.getElementById("matQty").value) || 0;
+      const mWaste = Number(document.getElementById("matWaste").value) || 0;
+      const syncStk = Boolean(document.getElementById("matSyncStock") && document.getElementById("matSyncStock").checked);
+
+      if (!mItem || !mWs) {
+        showToast("يرجى إدخال اسم المادة والجهة / المعمل.", true);
+        return;
+      }
+      const mov = {
+        type: mType,
+        workshop: mWs,
+        orderCode: mOrd,
+        item: mItem,
+        accInfo: document.getElementById("matAcc").value.trim(),
+        qty: mQty,
+        wasteQty: mWaste,
+        unit: mUnit,
+        note: document.getElementById("matNote").value.trim(),
+        date: new Date().toISOString().slice(0, 10)
+      };
+      DB.movements.unshift(mov);
+      if (syncStk) syncStockByMovement(mType, mItem, mQty, mUnit);
+      addAudit("حركة مواد", mov.type + " — " + mov.item + " (" + mov.qty + ")");
+      showToast("تم تسجيل حركة المواد بنجاح.");
+      renderCurrentTab();
+    } else if (fType === "parcel") {
+      const pCode = document.getElementById("prcCode").value.trim();
+      const pDest = readComboValue("prcDestSel", "prcDestMan");
+      const pOrd = readComboValue("prcOrdSel", "prcOrdMan");
+      const pQty = Number(document.getElementById("prcQty").value) || 0;
+      const pShip = readComboValue("prcShipSel", "prcShipMan", "جزئي");
+      const pStatus = readComboValue("prcStatusSel", "prcStatusMan", "جاهز للتسليم");
+      const syncOrd = Boolean(document.getElementById("prcSyncOrder") && document.getElementById("prcSyncOrder").checked);
+
+      if (!pCode || !pDest) {
+        showToast("يرجى إدخال رقم الطرد والجهة المرسل إليها.", true);
+        return;
+      }
+      const prc = {
+        code: pCode,
+        dest: pDest,
+        orderCode: pOrd,
+        qty: pQty,
+        shipmentType: pShip,
+        status: pStatus,
+        confirmed: pStatus === "مستلم",
+        locked: pStatus === "مستلم",
+        confirmedAt: pStatus === "مستلم" ? new Date().toLocaleString("ar-SY") : "",
+        date: new Date().toISOString().slice(0, 10)
+      };
+      DB.parcels.unshift(prc);
+      if (syncOrd) syncOrderByParcel(pOrd, pQty, pShip);
+      addAudit("تسجيل طرد", "الطرد " + prc.code + " إلى " + prc.dest);
+      showToast("تم تسجيل الطرد بنجاح.");
+      renderCurrentTab();
+    } else if (fType === "stock") {
+      const sCode = document.getElementById("stkCode").value.trim();
+      const sName = document.getElementById("stkName").value.trim();
+      const sUnit = readComboValue("stkUnitSel", "stkUnitMan", "متر");
+      if (!sCode || !sName) {
+        showToast("يرجى إدخال كود الصنف واسم الصنف.", true);
+        return;
+      }
+      const stItem = {
+        code: sCode,
+        name: sName,
+        qty: Number(document.getElementById("stkQty").value) || 0,
+        unit: sUnit,
+        minLimit: Number(document.getElementById("stkMin").value) || 0,
+        note: document.getElementById("stkNote").value.trim()
+      };
+      DB.stock.unshift(stItem);
+      addAudit("جرد المستودع", "إضافة الصنف " + stItem.name + " (" + stItem.qty + ")");
+      showToast("تم حفظ الصنف في المستودع.");
+      renderCurrentTab();
+    }
+  });
+
+  // تفويض التغييرات في القوائم والبحث والصور والملفات
+  document.addEventListener("change", function(e) {
+    const el = e.target;
+    if (!el) return;
+
+    const syncManId = el.getAttribute("data-sync-manual");
+    if (syncManId && el.value) {
+      const man = document.getElementById(syncManId);
+      if (man) man.value = el.value;
+    }
+
+    if (el.id === "permDropdownSelect" && el.value) {
+      const cb = document.querySelector('.new-usr-perm-cb[value="' + el.value + '"]');
+      if (cb) cb.checked = true;
+      const opt = OPERATIONAL_PERM_OPTIONS.find(function(p) { return p.key === el.value; });
+      const man = document.getElementById("permManualSyncInput");
+      if (opt && man) {
+        const cur = man.value.trim();
+        if (!cur) man.value = opt.label;
+        else if (cur.indexOf(opt.label) === -1) man.value = cur + " | " + opt.label;
+      }
+    }
+
+    if (el.id === "orderImgFile" && el.files && el.files[0]) {
+      compressImageFile(el.files[0], function(b64) {
+        draftOrderImg = b64;
+        const prev = document.getElementById("draftOrderImgPreview");
+        if (prev) prev.innerHTML = '<img src="' + b64 + '" class="media-thumb" alt="صورة الأوردر" />';
+        showToast("تم ضغط وإرفاق صورة الأوردر.");
+      });
+    }
+
+    if (el.id === "modelImgFile" && el.files && el.files[0]) {
+      compressImageFile(el.files[0], function(b64) {
+        draftModelImg = b64;
+        const prev = document.getElementById("draftModelImgPreview");
+        if (prev) prev.innerHTML = '<img src="' + b64 + '" class="media-thumb" alt="صورة الموديل" />';
+        showToast("تم ضغط وإرفاق صورة الموديل.");
+      });
+    }
+
+    if (el.id === "wsDateFilter") {
+      filterDate = el.value || "";
+      renderCurrentTab();
+    }
+
+    if (el.id === "impJsonFile" && el.files && el.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const data = JSON.parse(ev.target.result);
+          DB = Object.assign(createFreshState(), data);
+          saveDB();
+          showToast("تم استيراد النسخة الاحتياطية بنجاح.");
+          renderAdminTab("backup");
+          if (currentUser) renderCurrentTab();
+        } catch (err) {
+          showToast("ملف JSON غير صالح.", true);
+        }
+      };
+      reader.readAsText(el.files[0]);
+    }
+  });
+
+  document.addEventListener("input", function(e) {
+    const el = e.target;
+    if (!el) return;
+
+    const syncSelId = el.getAttribute("data-sync-select");
+    if (syncSelId) {
+      const sel = document.getElementById(syncSelId);
+      if (sel) {
+        let matched = false;
+        for (let i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].value === el.value) {
+            sel.value = el.value;
+            matched = true;
+            break;
+          }
+        }
+        if (!matched) sel.value = "";
+      }
+    }
+
+    if (el.id === "quickSearchInp") {
+      searchQuery = el.value;
+      const curPos = el.selectionStart;
+      renderCurrentTab();
+      const nextInp = document.getElementById("quickSearchInp");
+      if (nextInp) {
+        nextInp.focus();
+        try { nextInp.setSelectionRange(curPos, curPos); } catch (err) {}
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>
